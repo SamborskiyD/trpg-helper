@@ -1,0 +1,22 @@
+.card {
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-md);
+}
+
+.danger {
+  background: linear-gradient(var(--danger-soft), var(--danger-soft)) top / 100% 6px no-repeat, var(--paper);
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.text {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}

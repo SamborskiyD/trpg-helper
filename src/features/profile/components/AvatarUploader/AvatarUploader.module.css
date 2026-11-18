@@ -1,0 +1,63 @@
+.wrapper {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.trigger {
+  position: relative;
+  display: grid;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.trigger:disabled {
+  cursor: progress;
+}
+
+.file {
+  display: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(35 93 130 / 62%);
+  color: white;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.trigger:hover .overlay,
+.trigger:focus-visible .overlay,
+.overlay[data-busy] {
+  opacity: 1;
+}
+
+/* Touch devices have no hover, so keep a subtle hint visible. */
+@media (hover: none) {
+  .overlay {
+    opacity: 0.45;
+  }
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

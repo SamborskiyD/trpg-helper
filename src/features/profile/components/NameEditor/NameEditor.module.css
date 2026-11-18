@@ -1,0 +1,35 @@
+.view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  width: min(100%, 380px);
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.row > button {
+  margin-top: 3px; /* align with the 46px input */
+}
+
+.input {
+  flex: 1;
+}

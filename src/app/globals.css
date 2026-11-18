@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — palette taken from the Root RPG cover art:
+ * river blue, fox orange, leaf green on warm parchment.
+ * Component styles live next to their components in src/components/ui/*.module.css.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --blue: #2f7aa6;
+  --blue-deep: #235d82;
+  --blue-soft: #dcebf4;
+
+  --orange: #e8802f;
+  --orange-deep: #c76516;
+  --orange-soft: #fbe6d1;
+
+  --green: #5a8a3f;
+  --green-deep: #3f6a3a;
+  --green-soft: #e2edd3;
+
+  --cream: #f6ecd6;
+  --paper: #fffaf0;
+  --field: #f1e7d0;
+  --ink: #33291f;
+  --muted: #7a6c5a;
+
+  --danger: #b4452f;
+  --danger-soft: #f8e1da;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 3px rgb(51 41 31 / 10%), 0 1px 2px rgb(51 41 31 / 6%);
+  --shadow-md: 0 6px 18px rgb(51 41 31 / 12%), 0 2px 6px rgb(51 41 31 / 8%);
+  --shadow-lg: 0 16px 40px rgb(51 41 31 / 16%), 0 4px 12px rgb(51 41 31 / 8%);
+  --ring-blue: 0 0 0 3px var(--blue);
+
+  --font-body: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--cream);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 8%, var(--blue-soft) 0, transparent 38%),
+    radial-gradient(circle at 92% 92%, var(--orange-soft) 0, transparent 40%),
+    var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+button,
+input,
+a {
+  font: inherit;
+}
+
+a {
+  color: var(--blue-deep);
+}
+
+/* Keyboard focus for links/buttons: a soft ring instead of an outline. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid transparent; /* visible in forced-colors mode */
+  outline-offset: 2px;
+  box-shadow: var(--ring-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
