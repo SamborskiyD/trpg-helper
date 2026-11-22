@@ -89,7 +89,7 @@
 .middle {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-  align-items: stretch;
+  align-items: start;
   gap: 24px;
 }
 
@@ -100,18 +100,8 @@
     var(--paper);
 }
 
-.portraitImage {
-  display: block;
-  width: min(100%, 320px);
-  aspect-ratio: 1;
-  margin: 0 0 16px;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  object-fit: cover;
-}
-
 .description {
-  margin: 0 0 12px;
+  margin: 16px 0 12px;
   font-size: 22px;
   line-height: 1.45;
 }

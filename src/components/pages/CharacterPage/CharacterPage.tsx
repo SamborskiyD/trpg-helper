@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/widgets";
-import { Loading, PageHeader } from "@/components/ui";
+import { ButtonLink, Loading, PageHeader } from "@/components/ui";
 import {
   CharacterSheetView,
   DeleteCharacterButton,
-  PortraitGenerator,
+  PortraitPanel,
 } from "@/features/characters/components";
 import { getCharacter, getPortraitUsage } from "@/features/characters/queries";
 import { PORTRAITS_PER_CHARACTER } from "@/features/characters/portraits";
@@ -38,21 +38,28 @@ async function CharacterContent({ params }: { params: Params }) {
   return (
     <>
       <PageHeader
-        actions={<DeleteCharacterButton id={character.id} />}
+        actions={
+          <>
+            <ButtonLink href={`/characters/${character.id}/export`} variant="secondary">
+              Export PDF
+            </ButtonLink>
+            <DeleteCharacterButton id={character.id} />
+          </>
+        }
         eyebrow={<Link href={`/?system=${character.system}`}>← {meta.name}</Link>}
         title="Character sheet"
       />
       <CharacterSheetView
         name={character.name || "Unnamed mouse"}
         portraitAction={
-          <PortraitGenerator
+          <PortraitPanel
             characterId={character.id}
-            hasPortrait={Boolean(character.portraitUrl)}
             limit={PORTRAITS_PER_CHARACTER}
+            name={character.name || "Unnamed mouse"}
+            portraitUrl={character.portraitUrl}
             used={portraitsUsed}
           />
         }
-        portraitUrl={character.portraitUrl}
         sheet={character.sheet}
         system={character.system}
       />

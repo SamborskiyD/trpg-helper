@@ -1,27 +1,27 @@
-import { BACKGROUNDS, COAT_COLORS, COAT_PATTERNS, DETAILS, WEAPON_CLASSES } from "./tables";
+import { BACKGROUNDS, COAT_COLORS, COAT_PATTERNS, DETAILS } from "./tables";
 import type { MausritterSheet } from "./types";
 
 /**
- * Art direction for Mausritter portraits, written from the project's reference illustration:
- * realistic little mice in simple clothes and backpacks, painted with a soft chalky pencil texture,
- * thin dark outlines and warm saturated colours, in a sunny countryside. Describes a look rather
- * than naming an artist. Keep it free of character data: that is added in front of it below.
+ * Art direction for Mausritter portraits: a charming, soft storybook look with natural mouse
+ * proportions, clean fine linework and gentle shading, in an autumn meadow. Wording notes from
+ * testing: "realistic", "painterly" and "chalky texture" push image models toward scraggly fur, and
+ * "cute"/"big glossy eyes" push them toward anime. Describes a look rather than naming an artist.
+ * Keep it free of character data: that is added in front of it below.
  */
 const STYLE = [
-  "storybook illustration of a small realistic mouse adventurer standing upright on its hind legs",
-  "large round ears with pink insides, shiny black bead eyes, a small pink nose, fine whiskers, a long thin pink tail, bare pink paws",
-  "simple handmade clothes and a small canvas backpack",
-  "painterly digital illustration with a soft chalky pencil texture, thin dark outlines and warm saturated colours",
-  "sunny countryside background with a rolling green hill, orange autumn trees and a blue sky with white clouds",
-  // Phrased positively on purpose: naming "text" or "watermark" makes FLUX draw fake signatures.
-  "full-body, clean full-bleed artwork that fills the whole frame",
+  "charming storybook illustration of a small mouse adventurer with natural mouse proportions and a gentle expression",
+  "soft digital painting with clean fine linework, subtle gradients and delicate fur strokes",
+  "large round ears with pale pink insides, small round shiny black eyes, small pink nose, fine whiskers, long thin pink tail, small pink hands and feet",
+  "standing upright on two legs in three-quarter view, hands gripping the straps of a worn olive canvas backpack, simple tunic with a belt",
+  "autumn forest of orange and amber trees behind a green grassy meadow, soft blue sky with a few white clouds",
+  // Phrased positively on purpose: naming "text" or "watermark" tends to make image models draw them.
+  "warm gentle lighting, full-body portrait, clean artwork that fills the whole frame",
 ].join(", ");
 
 const KNOWN_COLORS: readonly string[] = COAT_COLORS;
 const KNOWN_PATTERNS: readonly string[] = COAT_PATTERNS;
 const KNOWN_DETAILS: readonly string[] = Object.values(DETAILS);
 const KNOWN_BACKGROUNDS: readonly string[] = BACKGROUNDS.map((b) => b.name);
-const KNOWN_WEAPONS: readonly string[] = WEAPON_CLASSES.flatMap((w) => w.examples);
 
 /** Only values from the SRD tables reach the prompt, so stored free text can never steer the image. */
 function known(value: string, allowed: readonly string[]): string | null {
@@ -37,13 +37,11 @@ export function buildMausritterAvatarPrompt(sheet: MausritterSheet): string {
   const pattern = known(sheet.coat.pattern, KNOWN_PATTERNS);
   const detail = known(sheet.detail, KNOWN_DETAILS);
   const job = known(sheet.background.name, KNOWN_BACKGROUNDS);
-  const weapon = known(sheet.weapon.name, KNOWN_WEAPONS);
 
   const fur = [pattern, color].filter(Boolean).join(" ");
-  const subject = `a small realistic mouse with ${fur ? `${fur} fur` : "soft fur"}`;
+  const subject = `a small cute mouse with ${fur ? `${fur} fur` : "soft fur"}`;
   const clothing = job ? `dressed as a ${job}` : null;
-  const holding = weapon ? `holding a ${weapon}` : null;
   const feature = detail ? `distinguishing feature: ${detail}` : null;
 
-  return [subject, clothing, holding, feature, STYLE].filter(Boolean).join(", ");
+  return [subject, clothing, feature, STYLE].filter(Boolean).join(", ");
 }

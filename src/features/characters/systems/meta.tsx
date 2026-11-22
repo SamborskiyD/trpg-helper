@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-import { MausritterLogo } from "./logos/MausritterLogo";
-
 export const SYSTEM_IDS = ["mausritter"] as const;
 export type SystemId = (typeof SYSTEM_IDS)[number];
 
@@ -8,7 +5,6 @@ export type SystemMeta = {
   id: SystemId;
   name: string;
   tagline: string;
-  logo: (size?: number) => ReactNode;
 };
 
 /** Client-safe description of each supported TRPG system. Add new systems here. */
@@ -17,7 +13,6 @@ export const SYSTEMS: Record<SystemId, SystemMeta> = {
     id: "mausritter",
     name: "Mausritter",
     tagline: "Tiny heroes, enormous world",
-    logo: (size) => <MausritterLogo size={size} />,
   },
 };
 

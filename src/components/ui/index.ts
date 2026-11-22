@@ -9,7 +9,7 @@ export { EmptyState } from "./EmptyState/EmptyState";
 export { Form } from "./Form/Form";
 export { FormikInput } from "./FormikInput/FormikInput";
 export { IconButton } from "./IconButton/IconButton";
-export { CheckIcon, CloseIcon, PencilIcon, UploadIcon } from "./Icons/Icons";
+export { CheckIcon, CloseIcon, CopyIcon, PencilIcon, SparkleIcon, UploadIcon } from "./Icons/Icons";
 export { Input } from "./Input/Input";
 export { Loading } from "./Loading/Loading";
 export { PageHeader } from "./PageHeader/PageHeader";

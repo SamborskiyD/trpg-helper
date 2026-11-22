@@ -13,14 +13,12 @@ export function CharacterSheetView({
   sheet,
   name,
   nameSlot,
-  portraitUrl,
   portraitAction,
 }: {
   system: SystemId;
   sheet: unknown;
   name?: string;
   nameSlot?: ReactNode;
-  portraitUrl?: string | null;
   portraitAction?: ReactNode;
 }) {
   switch (system) {
@@ -30,15 +28,7 @@ export function CharacterSheetView({
       if (!parsed) {
         return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
       }
-      return (
-        <MausritterSheet
-          name={name}
-          nameSlot={nameSlot}
-          portraitAction={portraitAction}
-          portraitUrl={portraitUrl}
-          sheet={parsed}
-        />
-      );
+      return <MausritterSheet name={name} nameSlot={nameSlot} portraitAction={portraitAction} sheet={parsed} />;
     }
   }
 }

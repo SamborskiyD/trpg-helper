@@ -20,3 +20,22 @@ export const saveCharacterSchema = yup.object({
 });
 
 export const characterIdSchema = yup.string().uuid().required();
+
+export const PORTRAIT_MAX_BYTES = 2 * 1024 * 1024;
+export const PORTRAIT_FILE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const PORTRAIT_FILE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
+/** Client-side check for a picked portrait image. Returns an error message or null. */
+export function validatePortraitFile(file: File): string | null {
+  if (!(PORTRAIT_FILE_TYPES as readonly string[]).includes(file.type)) {
+    return "Use a JPG, PNG or WebP image.";
+  }
+  if (file.size > PORTRAIT_MAX_BYTES) {
+    return "Image must be 2 MB or smaller.";
+  }
+  return null;
+}

@@ -9,8 +9,16 @@ import { characterIdSchema } from "./schemas";
 import { buildAvatarPrompt } from "./systems/avatar";
 import { isSystemId } from "./systems/meta";
 
-/** Portraits per user per rolling 24h. Image generation is billed per image, so this caps the cost per user. */
-const DAILY_LIMIT = Math.max(1, Number.parseInt(process.env.PORTRAIT_DAILY_LIMIT ?? "", 10) || 5);
+const PORTRAIT_FILE_PATTERN = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+
+/**
+ * Optional cap on portraits per user per rolling 24h, set with PORTRAIT_DAILY_LIMIT (e.g. 5).
+ * Unset means no daily cap: only the per-character limit applies. The database function takes a
+ * number, so "no cap" is a value no one can reach.
+ */
+const NO_DAILY_LIMIT = 1_000_000;
+const configuredDailyLimit = Number.parseInt(process.env.PORTRAIT_DAILY_LIMIT ?? "", 10);
+const DAILY_LIMIT = configuredDailyLimit > 0 ? configuredDailyLimit : NO_DAILY_LIMIT;
 
 const FAILED = "We couldn't paint a portrait right now. Please try again.";
 
@@ -59,7 +67,10 @@ export async function generatePortrait(characterId: unknown): Promise<ActionResu
     if (reason.includes("character_portrait_limit_reached")) {
       return {
         ok: false,
-        message: `This character has used all ${PORTRAITS_PER_CHARACTER} of its portraits.`,
+        message:
+          PORTRAITS_PER_CHARACTER === 1
+            ? "This character has already used its one AI portrait. Upload an image instead."
+            : `This character has used all ${PORTRAITS_PER_CHARACTER} of its AI portraits.`,
       };
     }
     if (reason.includes("portrait_limit_reached")) {
@@ -108,4 +119,75 @@ export async function generatePortrait(characterId: unknown): Promise<ActionResu
   }
 
   return { ok: true, message: "Portrait ready." };
+}
+
+/**
+ * Saves a custom image the browser has already uploaded to the user's own folder as this
+ * character's portrait. Unlike generatePortrait, this does not touch the AI-generation quota —
+ * once a character has used its one AI portrait, this is how its picture is changed from then on.
+ */
+export async function uploadCharacterPortrait(characterId: unknown, path: unknown): Promise<ActionResult> {
+  const { supabase, user } = await requireUser("/");
+
+  if (!(await characterIdSchema.isValid(characterId))) {
+    return { ok: false, message: "Character not found." };
+  }
+  if (typeof path !== "string" || !PORTRAIT_FILE_PATTERN.test(path) || !path.startsWith(`${user.id}/`)) {
+    return { ok: false, message: "Invalid image." };
+  }
+
+  const { data: row } = await supabase
+    .from("character_sheets")
+    .select("avatar_path")
+    .eq("id", characterId as string)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!row) {
+    await supabase.storage.from(PORTRAIT_BUCKET).remove([path]); // orphaned upload; clean up
+    return { ok: false, message: "Character not found." };
+  }
+
+  const { error } = await supabase
+    .from("character_sheets")
+    .update({ avatar_path: path })
+    .eq("id", characterId as string)
+    .eq("user_id", user.id);
+  if (error) {
+    await supabase.storage.from(PORTRAIT_BUCKET).remove([path]);
+    return { ok: false, message: "We couldn't save your image. Please try again." };
+  }
+
+  // Replace the previous portrait file, if any (AI-generated or previously uploaded).
+  if (row.avatar_path && row.avatar_path !== path) {
+    await supabase.storage.from(PORTRAIT_BUCKET).remove([row.avatar_path]);
+  }
+
+  return { ok: true, message: "Portrait updated." };
+}
+
+export type PromptResult = { ok: true; prompt: string } | { ok: false; message: string };
+
+/**
+ * Returns the same art-direction prompt generatePortrait would use, so a user who has already
+ * used this character's AI portrait can paste it into another AI image tool of their choice.
+ */
+export async function getCharacterAvatarPrompt(characterId: unknown): Promise<PromptResult> {
+  const { supabase, user } = await requireUser("/");
+
+  if (!(await characterIdSchema.isValid(characterId))) {
+    return { ok: false, message: "Character not found." };
+  }
+
+  const { data: row } = await supabase
+    .from("character_sheets")
+    .select("system_type, stats_json")
+    .eq("id", characterId as string)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (!row || !isSystemId(row.system_type)) return { ok: false, message: "Character not found." };
+
+  const prompt = buildAvatarPrompt(row.system_type, row.stats_json);
+  if (!prompt) return { ok: false, message: "This character sheet can't be turned into a prompt." };
+
+  return { ok: true, prompt };
 }

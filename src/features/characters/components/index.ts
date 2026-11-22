@@ -5,5 +5,5 @@ export { MausritterAttributes } from "./MausritterAttributes";
 export { MausritterInventory } from "./MausritterInventory";
 export { MausritterSheet } from "./MausritterSheet";
 export { NewCharacterEditor } from "./NewCharacterEditor";
-export { PortraitGenerator } from "./PortraitGenerator";
+export { PortraitPanel } from "./PortraitPanel";
 export { SystemSelect } from "./SystemSelect";

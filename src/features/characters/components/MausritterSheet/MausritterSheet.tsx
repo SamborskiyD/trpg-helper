@@ -11,26 +11,19 @@ type Props = {
   name?: string;
   /** Replaces the printed name, e.g. with an input while the character is being created. */
   nameSlot?: ReactNode;
-  /** Public URL of the AI portrait, if there is one. */
-  portraitUrl?: string | null;
-  /** Controls shown under the portrait (e.g. the "Paint a portrait" button). */
+  /** The portrait image/placeholder and its controls (e.g. <PortraitPanel />). Nothing is shown
+   *  in that spot when this is omitted, such as while a character is still being drafted. */
   portraitAction?: ReactNode;
 };
 
 const DASH = "—";
-
-/** One-sentence portrait text built from the rolled appearance. */
-function describe(sheet: Sheet): string {
-  const coat = `${sheet.coat.color.toLowerCase()} ${sheet.coat.pattern.toLowerCase()}-coated`;
-  return `A ${coat} ${sheet.background.name.toLowerCase()}, born under the ${sheet.birthsign.sign}. ${sheet.detail}.`;
-}
 
 /**
  * Mausritter character sheet laid out like the official printed sheet:
  * name/background and birthsign/coat/look on top, portrait + attributes in the
  * middle, then inventory, and level / grit / banked items at the bottom.
  */
-export function MausritterSheet({ sheet, name, nameSlot, portraitUrl, portraitAction }: Props) {
+export function MausritterSheet({ sheet, name, nameSlot, portraitAction }: Props) {
   return (
     <div className={styles.sheet}>
       <div className={styles.top}>
@@ -67,19 +60,7 @@ export function MausritterSheet({ sheet, name, nameSlot, portraitUrl, portraitAc
       </div>
 
       <div className={styles.middle}>
-        <Card aria-labelledby="portrait-title" className={styles.portrait}>
-          <CardTitle id="portrait-title">Portrait / description</CardTitle>
-          {portraitUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- generated image from Supabase Storage
-            <img alt={`Portrait of ${name || "the mouse"}`} className={styles.portraitImage} src={portraitUrl} />
-          ) : null}
-          <p className={styles.description}>{sheet ? describe(sheet) : "Roll the dice to reveal your mouse."}</p>
-          {sheet && sheet.weapon ? (
-            <p className={styles.weapon}>
-              Armed with a <strong>{sheet.weapon.name.toLowerCase()}</strong> ({sheet.weapon.kind.toLowerCase()},{" "}
-              {sheet.weapon.damage}).
-            </p>
-          ) : null}
+        <Card aria-label="Portrait" className={styles.portrait}>
           {portraitAction}
         </Card>
 

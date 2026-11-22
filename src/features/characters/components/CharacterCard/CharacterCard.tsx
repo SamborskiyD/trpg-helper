@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Avatar, Badge } from "@/components/ui";
-import { SYSTEMS } from "../../systems/meta";
 import { summarizeSheet } from "../../systems/summary";
 import type { CharacterRecord } from "../../queries";
 import styles from "./CharacterCard.module.css";
@@ -9,7 +8,6 @@ const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone
 
 export function CharacterCard({ character }: { character: CharacterRecord }) {
   const summary = summarizeSheet(character.system, character.sheet);
-  const system = SYSTEMS[character.system];
 
   return (
     <Link className={styles.card} href={`/characters/${character.id}`}>
@@ -17,9 +15,7 @@ export function CharacterCard({ character }: { character: CharacterRecord }) {
         <span className={styles.logo}>
           {character.portraitUrl ? (
             <Avatar name={character.name} size={48} src={character.portraitUrl} />
-          ) : (
-            system.logo(36)
-          )}
+          ) : null}
         </span>
         <div className={styles.titles}>
           <h3 className={styles.name}>{character.name || "Unnamed mouse"}</h3>
