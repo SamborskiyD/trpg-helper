@@ -32,7 +32,7 @@ export const displayName = yup
 export const loginSchema = yup.object({
   email,
   password: yup.string().required("Enter your password."),
-  next: yup.string().default("/profile"),
+  next: yup.string().default("/"),
 });
 
 export const signupSchema = yup.object({

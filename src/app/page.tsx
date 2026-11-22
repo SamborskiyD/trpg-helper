@@ -1,7 +1,6 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { HomePage } from "@/components/pages";
 
-// The main page is on hold: for now the app is only auth + profile.
-// /login forwards signed-in users to /profile.
-export default function Home() {
-  redirect("/login");
-}
+export const metadata: Metadata = { title: "Characters — Mouse Archive" };
+
+export default HomePage;

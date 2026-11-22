@@ -1,0 +1,1 @@
+export { NewCharacterPage } from "./NewCharacterPage";

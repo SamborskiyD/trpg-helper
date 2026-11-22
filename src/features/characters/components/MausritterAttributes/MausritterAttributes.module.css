@@ -1,0 +1,52 @@
+.wrapper {
+  display: grid;
+  gap: 12px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-left: 96px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.block {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: var(--shadow-md);
+}
+
+.row {
+  display: grid;
+  min-height: 62px;
+  grid-template-columns: 96px 1fr 1fr;
+  align-items: center;
+  text-align: center;
+}
+
+.row + .row {
+  border-top: 1px solid var(--field);
+}
+
+.label {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background: var(--orange-soft);
+  color: var(--orange-deep);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.value {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.value + .value {
+  border-left: 2px solid var(--field);
+}

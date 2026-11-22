@@ -45,7 +45,7 @@ export async function validateInput<S extends AnyObjectSchema>(
  * can never send the user to another origin.
  */
 export function safeRedirectPath(value: string | null | undefined): string {
-  const fallback = "/profile";
+  const fallback = "/";
   // Control characters (tab/newline) are stripped by URL parsers, which can turn
   // "/<TAB>/evil.com" into "//evil.com". Reject them and backslashes outright.
   if (

@@ -7,7 +7,6 @@
 
 .name {
   margin: 0;
-  font-family: var(--font-display);
   font-size: clamp(26px, 5vw, 34px);
   font-weight: 700;
   letter-spacing: -0.02em;

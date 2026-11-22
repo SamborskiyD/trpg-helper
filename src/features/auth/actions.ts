@@ -54,7 +54,7 @@ export async function signUpWithPassword(input: unknown): Promise<ActionResult> 
     password,
     options: {
       data: { display_name: name },
-      emailRedirectTo: `${origin}/auth/callback?next=/profile`,
+      emailRedirectTo: `${origin}/auth/callback?next=/`,
     },
   });
 
@@ -70,7 +70,7 @@ export async function signUpWithPassword(input: unknown): Promise<ActionResult> 
     };
   }
 
-  return { ok: true, redirectTo: "/profile" };
+  return { ok: true, redirectTo: "/" };
 }
 
 export async function signOut(): Promise<void> {

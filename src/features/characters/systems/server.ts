@@ -1,0 +1,23 @@
+import "server-only";
+
+import { generateMausritter } from "./mausritter/generate";
+import { parseMausritterSheet } from "./mausritter/schema";
+import type { SystemId } from "./meta";
+
+export type GeneratedCharacter = { name: string; sheet: unknown };
+
+/** Rolls a brand-new character for the given system (server-side dice). */
+export function generateForSystem(system: SystemId): GeneratedCharacter {
+  switch (system) {
+    case "mausritter":
+      return generateMausritter();
+  }
+}
+
+/** Validates an untrusted sheet against the system's schema; returns the cleaned value or null. */
+export function validateSheet(system: SystemId, sheet: unknown): unknown | null {
+  switch (system) {
+    case "mausritter":
+      return parseMausritterSheet(sheet);
+  }
+}

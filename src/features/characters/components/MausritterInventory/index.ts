@@ -1,0 +1,1 @@
+export { MausritterInventory } from "./MausritterInventory";

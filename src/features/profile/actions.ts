@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { validateInput, type ActionResult } from "@/lib/validation";
+import { PORTRAIT_BUCKET } from "@/features/characters/portraits";
 import { AVATAR_BUCKET } from "./avatar-path";
 import { changePasswordSchema, displayNameSchema } from "./schemas";
 
@@ -105,14 +106,16 @@ export async function deleteAccount(): Promise<void> {
   // then remove files (Storage objects are not removed by the database cascade).
   await supabase.from("users").update({ avatar_path: null }).eq("id", user.id);
 
-  // list() is paged, so keep going until the folder is empty (bounded for safety).
-  for (let page = 0; page < 20; page++) {
-    const { data: files } = await supabase.storage.from(AVATAR_BUCKET).list(user.id, { limit: 100 });
-    if (!files?.length) break;
-    const { error: removeError } = await supabase.storage
-      .from(AVATAR_BUCKET)
-      .remove(files.map((f) => `${user.id}/${f.name}`));
-    if (removeError) break;
+  // list() is paged, so keep going until each folder is empty (bounded for safety).
+  for (const bucket of [AVATAR_BUCKET, PORTRAIT_BUCKET]) {
+    for (let page = 0; page < 20; page++) {
+      const { data: files } = await supabase.storage.from(bucket).list(user.id, { limit: 100 });
+      if (!files?.length) break;
+      const { error: removeError } = await supabase.storage
+        .from(bucket)
+        .remove(files.map((f) => `${user.id}/${f.name}`));
+      if (removeError) break;
+    }
   }
 
   const { error } = await supabase.rpc("delete_my_account");

@@ -43,14 +43,17 @@ export async function proxy(request: NextRequest) {
     return redirect;
   };
 
-  if (!signedIn && pathname.startsWith("/profile")) {
+  const isProtected =
+    pathname === "/" || pathname.startsWith("/profile") || pathname.startsWith("/characters");
+
+  if (!signedIn && isProtected) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
+    if (pathname !== "/") loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
     return redirectWithCookies(loginUrl);
   }
 
   if (signedIn && (pathname === "/login" || pathname === "/signup")) {
-    return redirectWithCookies(new URL("/profile", request.url));
+    return redirectWithCookies(new URL("/", request.url));
   }
 
   return response;

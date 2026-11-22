@@ -10,6 +10,5 @@
   place-items: center;
   background: linear-gradient(135deg, var(--blue), var(--green));
   color: white;
-  font-family: var(--font-display);
   font-weight: 700;
 }

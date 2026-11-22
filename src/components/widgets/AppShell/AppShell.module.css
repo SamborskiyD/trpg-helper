@@ -1,0 +1,9 @@
+.shell {
+  width: min(100% - 32px, 1040px);
+  margin-inline: auto;
+  padding-bottom: 72px;
+}
+
+.main {
+  display: block;
+}

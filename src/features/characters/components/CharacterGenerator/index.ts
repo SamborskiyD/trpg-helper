@@ -1,1 +1,0 @@
-export { CharacterGenerator } from "./CharacterGenerator";

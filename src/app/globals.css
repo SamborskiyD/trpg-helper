@@ -37,14 +37,14 @@
   --shadow-lg: 0 16px 40px rgb(51 41 31 / 16%), 0 4px 12px rgb(51 41 31 / 8%);
   --ring-blue: 0 0 0 3px var(--blue);
 
-  --font-body: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  /* One typeface for the whole site: Almendra (loaded in layout.tsx via next/font). */
+  --font-main: var(--font-almendra), "Palatino Linotype", Palatino, Georgia, serif;
 }
 
 @theme inline {
   --color-background: var(--cream);
   --color-foreground: var(--ink);
-  --font-sans: var(--font-body);
+  --font-sans: var(--font-main);
 }
 
 * {
@@ -63,15 +63,14 @@ body {
     radial-gradient(circle at 92% 92%, var(--orange-soft) 0, transparent 40%),
     var(--cream);
   color: var(--ink);
-  font-family: var(--font-body);
+  font-family: var(--font-main);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
 }
 
 button,

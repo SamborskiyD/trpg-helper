@@ -1,6 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Almendra } from "next/font/google";
 import "./globals.css";
-import { ServiceWorkerRegistration } from "@/components";
+import { ServiceWorkerRegistration } from "@/components/widgets";
+
+const almendra = Almendra({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-almendra",
+});
 
 export const metadata: Metadata = {
   title: "Мишачий архів — генератор персонажів",
@@ -34,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="uk">
+    <html className={almendra.variable} lang="en">
       <body>
         <ServiceWorkerRegistration />
         {children}

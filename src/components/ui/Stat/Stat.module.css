@@ -1,0 +1,41 @@
+.stat {
+  display: grid;
+  min-width: 84px;
+  justify-items: center;
+  gap: 2px;
+  padding: 14px 12px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.blue {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+}
+
+.orange {
+  background: var(--orange-soft);
+  color: var(--orange-deep);
+}
+
+.green {
+  background: var(--green-soft);
+  color: var(--green-deep);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.value {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.empty {
+  opacity: 0.4;
+}

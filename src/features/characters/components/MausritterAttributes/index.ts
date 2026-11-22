@@ -1,0 +1,1 @@
+export { MausritterAttributes } from "./MausritterAttributes";

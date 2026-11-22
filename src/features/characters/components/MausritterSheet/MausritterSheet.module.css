@@ -1,0 +1,173 @@
+.sheet {
+  display: grid;
+  gap: 28px;
+}
+
+/* ---- top: name / background and birthsign / coat / look ---- */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
+}
+
+.identity,
+.look {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field + .field {
+  padding-top: 14px;
+  border-top: 2px solid var(--field);
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.background {
+  margin: 0;
+  color: var(--orange-deep);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.extra {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  gap: 12px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ---- middle: portrait / description and attributes ---- */
+
+.middle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  align-items: stretch;
+  gap: 24px;
+}
+
+.portrait {
+  min-height: 280px;
+  background:
+    radial-gradient(circle at 85% 12%, var(--blue-soft), transparent 55%),
+    var(--paper);
+}
+
+.portraitImage {
+  display: block;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin: 0 0 16px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  object-fit: cover;
+}
+
+.description {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.45;
+}
+
+.weapon {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* ---- bottom: level / grit / banked ---- */
+
+.bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 5fr);
+  gap: 24px;
+}
+
+.level,
+.grit,
+.bank {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.bigNumber {
+  margin: 0;
+  color: var(--blue-deep);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.xp {
+  display: grid;
+  gap: 2px;
+  font-size: 18px;
+}
+
+.hint {
+  display: block;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+  .top,
+  .middle,
+  .bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait {
+    min-height: 0;
+  }
+}

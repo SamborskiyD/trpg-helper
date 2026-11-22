@@ -1,7 +1,7 @@
 "use client";
 
 import { useField } from "formik";
-import { Input, type InputProps } from "../Input";
+import { Input, type InputProps } from "../Input/Input";
 
 /** Input wired to the surrounding Formik form; shows its error once touched. */
 export function FormikInput({
