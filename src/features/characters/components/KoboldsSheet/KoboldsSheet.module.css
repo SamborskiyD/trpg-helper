@@ -1,0 +1,98 @@
+.sheet {
+  display: grid;
+  gap: 28px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
+}
+
+.identity,
+.look {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field + .field {
+  padding-top: 14px;
+  border-top: 2px solid var(--field);
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.job {
+  margin: 0;
+  color: var(--orange-deep);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+  gap: 12px;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.middle,
+.bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.item {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .top,
+  .middle,
+  .bottom {
+    grid-template-columns: 1fr;
+  }
+}

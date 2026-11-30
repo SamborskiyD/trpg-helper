@@ -1,4 +1,5 @@
 import { parseMausritterSheet } from "./mausritter/schema";
+import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
 import type { SystemId } from "./meta";
 
 export type CharacterSummary = {
@@ -19,6 +20,17 @@ export function summarizeSheet(system: SystemId, sheet: unknown): CharacterSumma
           { label: "DEX", value: s.attributes.dex },
           { label: "WIL", value: s.attributes.wil },
           { label: "HP", value: s.hp },
+        ],
+      };
+    }
+    case "kobolds-ate-my-baby": {
+      const s = parseKoboldsSheet(sheet);
+      if (!s) return null;
+      return {
+        subtitle: s.job.name,
+        stats: [
+          { label: "Role", value: s.role.name },
+          { label: "Flavor", value: s.flavor.name },
         ],
       };
     }

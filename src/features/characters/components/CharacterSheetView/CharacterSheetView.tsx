@@ -1,7 +1,9 @@
 import { parseMausritterSheet } from "../../systems/mausritter/schema";
+import { parseKoboldsSheet } from "../../systems/kobolds-ate-my-baby/schema";
 import type { SystemId } from "../../systems/meta";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui";
+import { KoboldsSheet } from "../KoboldsSheet";
 import { MausritterSheet } from "../MausritterSheet";
 
 /**
@@ -29,6 +31,14 @@ export function CharacterSheetView({
         return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
       }
       return <MausritterSheet name={name} nameSlot={nameSlot} portraitAction={portraitAction} sheet={parsed} />;
+    }
+    case "kobolds-ate-my-baby": {
+      if (sheet === null) return <KoboldsSheet name={name} nameSlot={nameSlot} sheet={null} />;
+      const parsed = parseKoboldsSheet(sheet);
+      if (!parsed) {
+        return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
+      }
+      return <KoboldsSheet name={name} nameSlot={nameSlot} sheet={parsed} />;
     }
   }
 }

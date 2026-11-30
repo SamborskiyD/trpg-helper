@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import { buildMausritterInventory } from "./inventory";
+import type { PortraitImage } from "../portrait-image";
 import type { MausritterSheet } from "./types";
 
 const TEMPLATE_PATH = path.join(
@@ -126,6 +127,26 @@ function drawWrapped(
   });
 }
 
+// Portrait/description area: the blank space below the "Portrait/description" label (ends at
+// y=91.99) and above the "Inventory" heading (starts at y=300.96), same left/right edges as the
+// Name/Background box above it (x 19.6-247.8). There's no printed border to fill edge-to-edge —
+// the character's portrait is meant to be pasted over the template's own decorative artwork here.
+const PORTRAIT_BOX = { x: 19.6, topY: 97, width: 228.2, height: 200 };
+
+/** Draws the portrait centered in PORTRAIT_BOX, scaled to fit without stretching it. */
+async function drawPortrait(pdfDoc: PDFDocument, page: PDFPage, portrait: PortraitImage | null) {
+  if (!portrait) return;
+
+  const image = await pdfDoc.embedPng(portrait.bytes);
+  const scale = Math.min(PORTRAIT_BOX.width / portrait.width, PORTRAIT_BOX.height / portrait.height);
+  const width = portrait.width * scale;
+  const height = portrait.height * scale;
+
+  const x = PORTRAIT_BOX.x + (PORTRAIT_BOX.width - width) / 2;
+  const topEdgeFromTop = PORTRAIT_BOX.topY + (PORTRAIT_BOX.height - height) / 2;
+  page.drawImage(image, { x, y: fromTop(topEdgeFromTop + height), width, height });
+}
+
 // Equipped-slot cells: label sits at the top of a ~72pt-tall dashed box; item text goes below it.
 const EQUIP_WIDTH = 62;
 const EQUIP_SIZE = 7.5;
@@ -157,13 +178,19 @@ const PACK_CELLS: Array<{ x: number; topY: number }> = [
  * Fills the official Mausritter character sheet (the left-hand copy of the two-up template) with
  * this character's data and returns it as its own single-page PDF, ready to print.
  */
-export async function buildMausritterCharacterSheetPdf(sheet: MausritterSheet, name: string): Promise<Uint8Array> {
+export async function buildMausritterCharacterSheetPdf(
+  sheet: MausritterSheet,
+  name: string,
+  portrait: PortraitImage | null = null,
+): Promise<Uint8Array> {
   const templateBytes = await readFile(TEMPLATE_PATH);
   const pdfDoc = await PDFDocument.load(templateBytes);
   const page = pdfDoc.getPage(0);
 
   const bold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
   const regular = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+
+  await drawPortrait(pdfDoc, page, portrait);
 
   // Name — box spans x 19.6-247.8; label ends around x=68, so the value starts a little after it.
   // Names can be up to 60 characters (see characterNameSchema), so shrink to fit rather than overflow.

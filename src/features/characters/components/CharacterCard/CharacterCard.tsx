@@ -24,7 +24,7 @@ export function CharacterCard({ character }: { character: CharacterRecord }) {
       </div>
 
       {summary ? (
-        <dl className={styles.stats}>
+        <dl className={styles.stats} style={{ "--stat-count": summary.stats.length } as React.CSSProperties}>
           {summary.stats.map((stat) => (
             <div key={stat.label}>
               <dt>{stat.label}</dt>

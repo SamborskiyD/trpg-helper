@@ -98,6 +98,7 @@
   background:
     radial-gradient(circle at 85% 12%, var(--blue-soft), transparent 55%),
     var(--paper);
+    padding: 12px;
 }
 
 .description {

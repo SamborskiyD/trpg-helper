@@ -52,13 +52,15 @@ async function CharacterContent({ params }: { params: Params }) {
       <CharacterSheetView
         name={character.name || "Unnamed mouse"}
         portraitAction={
-          <PortraitPanel
-            characterId={character.id}
-            limit={PORTRAITS_PER_CHARACTER}
-            name={character.name || "Unnamed mouse"}
-            portraitUrl={character.portraitUrl}
-            used={portraitsUsed}
-          />
+          meta.hasPortrait ? (
+            <PortraitPanel
+              characterId={character.id}
+              limit={PORTRAITS_PER_CHARACTER}
+              name={character.name || "Unnamed mouse"}
+              portraitUrl={character.portraitUrl}
+              used={portraitsUsed}
+            />
+          ) : undefined
         }
         sheet={character.sheet}
         system={character.system}

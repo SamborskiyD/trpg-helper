@@ -1,10 +1,12 @@
-export const SYSTEM_IDS = ["mausritter"] as const;
+export const SYSTEM_IDS = ["mausritter", "kobolds-ate-my-baby"] as const;
 export type SystemId = (typeof SYSTEM_IDS)[number];
 
 export type SystemMeta = {
   id: SystemId;
   name: string;
   tagline: string;
+  /** Whether this system's character sheet has a portrait slot at all (web UI and PDF export). */
+  hasPortrait: boolean;
 };
 
 /** Client-safe description of each supported TRPG system. Add new systems here. */
@@ -13,6 +15,13 @@ export const SYSTEMS: Record<SystemId, SystemMeta> = {
     id: "mausritter",
     name: "Mausritter",
     tagline: "Tiny heroes, enormous world",
+    hasPortrait: true,
+  },
+  "kobolds-ate-my-baby": {
+    id: "kobolds-ate-my-baby",
+    name: "Kobolds Ate My Baby!",
+    tagline: "Short, terrible lives in The Caves™",
+    hasPortrait: false,
   },
 };
 
