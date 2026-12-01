@@ -1,12 +1,12 @@
 .empty {
   display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 56px 24px;
+  justify-items: start;
+  gap: 6px;
+  padding: 28px;
+  border: 1px dashed #c9c8c5;
   border-radius: var(--radius-lg);
-  background: var(--paper);
-  box-shadow: var(--shadow-md);
-  text-align: center;
+  background: var(--sheet-sunk);
+  color: var(--ink);
 }
 
 .empty > :last-child:not(.title):not(.text) {
@@ -15,11 +15,11 @@
 
 .title {
   margin: 0;
-  font-size: 24px;
+  font-size: 18px;
 }
 
 .text {
-  max-width: 420px;
+  max-width: 52ch;
   margin: 0;
   color: var(--muted);
   line-height: 1.55;

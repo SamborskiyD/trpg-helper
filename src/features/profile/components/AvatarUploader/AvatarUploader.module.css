@@ -28,7 +28,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgb(35 93 130 / 62%);
+  background: rgb(18 48 44 / 62%);
   color: white;
   opacity: 0;
   transition: opacity 150ms ease;

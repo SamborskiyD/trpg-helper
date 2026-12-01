@@ -15,7 +15,7 @@
 .block {
   overflow: hidden;
   border-radius: var(--radius-md);
-  background: var(--paper);
+  background: var(--sheet);
   box-shadow: var(--shadow-md);
 }
 
@@ -28,25 +28,26 @@
 }
 
 .row + .row {
-  border-top: 1px solid var(--field);
+  border-top: 1px solid var(--sheet-sunk);
 }
 
 .label {
+  font-family: var(--font-display);
+  font-weight: 700;
   display: grid;
   height: 100%;
   place-items: center;
-  background: var(--orange-soft);
-  color: var(--orange-deep);
+  background: var(--brass-soft);
+  color: var(--brass-deep);
   font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
 }
 
 .value {
-  font-size: 32px;
+  font-family: var(--font-main);
   font-weight: 700;
+  font-size: 32px;
 }
 
 .value + .value {
-  border-left: 2px solid var(--field);
+  border-left: 2px solid var(--sheet-sunk);
 }

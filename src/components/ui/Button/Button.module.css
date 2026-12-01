@@ -1,77 +1,71 @@
 .button {
   justify-self: start; /* hug content when placed in a grid/form */
   display: inline-flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-sm);
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
   transition:
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    background-color 120ms ease;
-}
-
-.button:hover:not(:disabled) {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.button:active:not(:disabled) {
-  box-shadow: var(--shadow-sm);
-  transform: translateY(0);
+    background-color 100ms ease,
+    border-color 100ms ease,
+    color 100ms ease;
 }
 
 .button:focus-visible:not(:disabled) {
-  box-shadow: var(--ring-blue);
+  box-shadow: var(--ring);
 }
 
 .button:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.45;
 }
 
+/* The one action to take: solid black. */
 .primary {
-  background: var(--orange);
-  color: white;
+  background: var(--ink);
+  color: #fff;
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--orange-deep);
+  background: #37352f;
 }
 
 .secondary {
-  background: var(--blue);
-  color: white;
+  border-color: var(--line);
+  background: var(--page);
+  color: var(--ink);
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--blue-deep);
+  background: var(--hover);
 }
 
 .ghost {
-  background: var(--paper);
-  color: var(--blue-deep);
+  background: transparent;
+  color: var(--muted);
 }
 
 .ghost:hover:not(:disabled) {
-  background: var(--blue-soft);
+  background: var(--hover);
+  color: var(--ink);
 }
 
 .danger {
-  background: var(--danger-soft);
+  border-color: var(--line);
+  background: var(--page);
   color: var(--danger);
 }
 
 .danger:hover:not(:disabled) {
-  background: var(--danger);
-  color: white;
+  background: var(--danger-soft);
 }
 
 .full {

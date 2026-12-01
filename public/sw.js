@@ -1,4 +1,4 @@
-const CACHE_NAME = "mouse-archive-offline-v1";
+const CACHE_NAME = "trpg-helper-offline-v1";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -18,7 +18,8 @@ self.addEventListener("activate", (event) => {
         cacheNames
           .filter(
             (name) =>
-              name.startsWith("mouse-archive-") && name !== CACHE_NAME,
+              (name.startsWith("trpg-helper-") || name.startsWith("mouse-archive-")) &&
+              name !== CACHE_NAME,
           )
           .map((name) => caches.delete(name)),
       );

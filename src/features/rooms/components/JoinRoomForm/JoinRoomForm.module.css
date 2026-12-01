@@ -1,0 +1,34 @@
+.step {
+  display: grid;
+  gap: 18px;
+}
+
+.room {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.roomName {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.pick {
+  display: grid;
+  gap: 6px;
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}

@@ -1,0 +1,32 @@
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+/* The room code is read aloud and typed by hand, so each character gets its own die. */
+.tiles {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.tile {
+  display: grid;
+  width: clamp(40px, 11vw, 56px);
+  height: clamp(52px, 14vw, 68px);
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-main);
+  font-size: clamp(26px, 7vw, 36px);
+  font-weight: 700;
+}
+
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

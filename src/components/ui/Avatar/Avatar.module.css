@@ -1,14 +1,13 @@
 .avatar {
   flex: none;
-  border-radius: 50%;
-  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-md);
   object-fit: cover;
 }
 
 .fallback {
   display: inline-grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--blue), var(--green));
-  color: white;
+  background: var(--hover);
+  color: var(--ink);
   font-weight: 700;
 }

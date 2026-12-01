@@ -1,0 +1,9 @@
+/* A character sheet sits on a light grey page of its own; a thin coloured edge marks the game. */
+.paper {
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--system);
+  border-radius: var(--radius-lg);
+  background: var(--sheet-sunk);
+  color: var(--ink);
+}

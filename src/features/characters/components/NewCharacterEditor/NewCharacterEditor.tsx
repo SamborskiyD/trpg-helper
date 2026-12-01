@@ -14,7 +14,7 @@ import { CharacterSheetView } from "../CharacterSheetView";
 
 type Values = { name: string };
 
-/** Empty character page: Generate rolls a mouse, then the user can Save it or roll again. */
+/** Empty character page: Generate rolls a character, then the user can Save it or roll again. */
 export function NewCharacterEditor({ system }: { system: SystemId }) {
   const router = useRouter();
   const meta = SYSTEMS[system];
@@ -105,7 +105,7 @@ export function NewCharacterEditor({ system }: { system: SystemId }) {
             {error ? <Alert tone="error">{error}</Alert> : null}
             {banner && !banner.ok ? <Alert tone="error">{banner.message}</Alert> : null}
             {!draft && !error ? (
-              <Alert tone="info">Press Generate to roll your mouse. You can roll again until you like the result.</Alert>
+              <Alert tone="info">Press Generate to roll your character. You can roll again until you like the result.</Alert>
             ) : null}
 
             <CharacterSheetView

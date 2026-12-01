@@ -44,7 +44,10 @@ export async function proxy(request: NextRequest) {
   };
 
   const isProtected =
-    pathname === "/" || pathname.startsWith("/profile") || pathname.startsWith("/characters");
+    pathname === "/" ||
+    pathname.startsWith("/profile") ||
+    pathname.startsWith("/characters") ||
+    pathname.startsWith("/rooms");
 
   if (!signedIn && isProtected) {
     const loginUrl = new URL("/login", request.url);

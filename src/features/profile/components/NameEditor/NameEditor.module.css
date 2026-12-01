@@ -8,8 +8,8 @@
 .name {
   margin: 0;
   font-size: clamp(26px, 5vw, 34px);
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 

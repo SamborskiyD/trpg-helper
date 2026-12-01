@@ -1,26 +1,25 @@
+/* A card on the page: the game system shows as a small coloured dot beside its name. */
 .card {
   display: grid;
-  gap: 18px;
-  padding: 22px;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--sheet);
   box-shadow: var(--shadow-md);
   color: var(--ink);
   text-decoration: none;
-  transition:
-    box-shadow 150ms ease,
-    transform 150ms ease;
+  transition: background-color 100ms ease;
 }
 
 .card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-3px);
+  background: var(--sheet-sunk);
 }
 
 .head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .logo {
@@ -28,55 +27,82 @@
   flex: none;
 }
 
+.logo:empty {
+  display: none;
+}
+
 .titles {
   display: grid;
   min-width: 0;
-  justify-items: start;
-  gap: 6px;
+  gap: 2px;
 }
 
 .name {
   margin: 0;
-  font-size: 22px;
+  font-size: 20px;
   overflow-wrap: anywhere;
+}
+
+.subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.subtitle::before {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--system);
+  content: "";
 }
 
 .stats {
   display: grid;
   grid-template-columns: repeat(var(--stat-count, 4), minmax(0, 1fr));
   margin: 0;
-  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 .stats > div {
   display: grid;
-  justify-items: center;
-  padding: 8px 4px;
-  border-radius: var(--radius-sm);
-  background: var(--field);
+  gap: 2px;
+  padding: 0 12px;
+}
+
+.stats > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.stats > div:first-child {
+  padding-left: 0;
 }
 
 .stats dt {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 13px;
 }
 
 .stats dd {
   margin: 0;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 .broken {
   margin: 0;
   color: var(--danger);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .date {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }

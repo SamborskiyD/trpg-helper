@@ -3,35 +3,28 @@
   min-width: 84px;
   justify-items: center;
   gap: 2px;
-  padding: 14px 12px;
+  padding: 12px;
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  background: var(--sheet-sunk);
+  color: var(--ink);
 }
 
-.blue {
-  background: var(--blue-soft);
-  color: var(--blue-deep);
-}
-
-.orange {
-  background: var(--orange-soft);
-  color: var(--orange-deep);
-}
-
+.blue,
+.orange,
 .green {
-  background: var(--green-soft);
-  color: var(--green-deep);
+  background: var(--sheet-sunk);
+  color: var(--ink);
 }
 
 .label {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .value {
-  font-size: 34px;
+  font-family: var(--font-main);
+  font-size: 30px;
   font-weight: 700;
   line-height: 1.1;
 }

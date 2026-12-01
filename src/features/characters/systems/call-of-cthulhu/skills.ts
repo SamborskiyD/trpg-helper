@@ -120,6 +120,7 @@ export function baseChanceFor(skillName: string): number {
   if (!match) return findSkill(skillName)?.base ?? 0;
 
   const [, parent, option] = match;
+  if (parent === "Language") return 1; // any named language other than your own
   const specialization = findSkill(parent)?.specializations?.find((s) => s.name === option);
   return specialization?.base ?? findSkill(parent)?.base ?? 0;
 }

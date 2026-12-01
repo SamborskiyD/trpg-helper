@@ -7,12 +7,13 @@ import { Alert } from "@/components/ui";
 import { CallOfCthulhuSheet } from "../CallOfCthulhuSheet";
 import { KoboldsSheet } from "../KoboldsSheet";
 import { MausritterSheet } from "../MausritterSheet";
+import styles from "./CharacterSheetView.module.css";
 
 /**
  * Renders the right sheet layout for a system. `sheet` is `null` for the empty
  * state and is validated before rendering, since it comes from stored JSON.
  */
-export function CharacterSheetView({
+function SheetView({
   system,
   sheet,
   name,
@@ -51,4 +52,13 @@ export function CharacterSheetView({
       return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={parsed} />;
     }
   }
+}
+
+/** The right sheet layout for a system, laid on a paper surface tinted with the system's colour. */
+export function CharacterSheetView(props: Parameters<typeof SheetView>[0]) {
+  return (
+    <div className={styles.paper} data-system={props.system}>
+      <SheetView {...props} />
+    </div>
+  );
 }

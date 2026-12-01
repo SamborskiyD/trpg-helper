@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar } from "@/components/ui";
 import { summarizeSheet } from "../../systems/summary";
 import type { CharacterRecord } from "../../queries";
 import styles from "./CharacterCard.module.css";
@@ -10,7 +10,7 @@ export function CharacterCard({ character }: { character: CharacterRecord }) {
   const summary = summarizeSheet(character.system, character.sheet);
 
   return (
-    <Link className={styles.card} href={`/characters/${character.id}`}>
+    <Link className={styles.card} data-system={character.system} href={`/characters/${character.id}`}>
       <div className={styles.head}>
         <span className={styles.logo}>
           {character.portraitUrl ? (
@@ -18,8 +18,8 @@ export function CharacterCard({ character }: { character: CharacterRecord }) {
           ) : null}
         </span>
         <div className={styles.titles}>
-          <h3 className={styles.name}>{character.name || "Unnamed mouse"}</h3>
-          {summary ? <Badge tone="green">{summary.subtitle}</Badge> : null}
+          <h3 className={styles.name}>{character.name || "Unnamed character"}</h3>
+          {summary ? <p className={styles.subtitle}>{summary.subtitle}</p> : null}
         </div>
       </div>
 

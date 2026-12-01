@@ -177,7 +177,8 @@ function resolveSkillSlots(slots: readonly SkillSlot[], rng: Rng): string[] {
         }
         break;
       case "specialization":
-        chosen.push(`${slot.skill} (${slot.option})`);
+        // "Other Language (Latin)" is stored as "Language (Latin)", like every other language.
+        chosen.push(slot.skill === "Other Language" ? `Language (${slot.option})` : `${slot.skill} (${slot.option})`);
         break;
       case "specializationChoice": {
         const options = [...(findSkill(slot.skill)?.specializations ?? [{ name: slot.skill, base: 0 }])];

@@ -25,30 +25,30 @@
 
 .field + .field {
   padding-top: 14px;
-  border-top: 2px solid var(--field);
+  border-top: 2px solid var(--sheet-sunk);
 }
 
 .caption {
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .name {
+  font-family: var(--font-display);
+  font-weight: 700;
   margin: 0;
   font-size: clamp(30px, 5vw, 44px);
-  font-weight: 700;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 .background {
-  margin: 0;
-  color: var(--orange-deep);
-  font-size: 24px;
+  font-family: var(--font-display);
   font-weight: 700;
+  margin: 0;
+  color: var(--brass-deep);
+  font-size: 24px;
 }
 
 .extra {
@@ -74,8 +74,6 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .facts dd {
@@ -95,9 +93,7 @@
 
 .portrait {
   min-height: 280px;
-  background:
-    radial-gradient(circle at 85% 12%, var(--blue-soft), transparent 55%),
-    var(--paper);
+  background: var(--sheet);
     padding: 12px;
 }
 
@@ -130,10 +126,11 @@
 }
 
 .bigNumber {
-  margin: 0;
-  color: var(--blue-deep);
-  font-size: 48px;
+  font-family: var(--font-main);
   font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+  font-size: 48px;
   line-height: 1;
 }
 

@@ -1,13 +1,13 @@
 {
-  "name": "Мишачий архів — генератор персонажів",
-  "short_name": "Мишачий архів",
-  "description": "Створи героя для Mausritter і збережи його аркуш персонажа.",
-  "lang": "uk",
+  "name": "TRPG Helper — character generator",
+  "short_name": "TRPG Helper",
+  "description": "Generate characters for your tabletop RPGs, save their sheets, and run game rooms.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6ecd6",
-  "theme_color": "#2f7aa6",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icons/icon-192.png",

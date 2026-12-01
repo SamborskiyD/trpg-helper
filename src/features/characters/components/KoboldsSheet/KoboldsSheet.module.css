@@ -23,30 +23,30 @@
 
 .field + .field {
   padding-top: 14px;
-  border-top: 2px solid var(--field);
+  border-top: 2px solid var(--sheet-sunk);
 }
 
 .caption {
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .name {
+  font-family: var(--font-display);
+  font-weight: 700;
   margin: 0;
   font-size: clamp(30px, 5vw, 44px);
-  font-weight: 700;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 .job {
-  margin: 0;
-  color: var(--orange-deep);
-  font-size: 24px;
+  font-family: var(--font-display);
   font-weight: 700;
+  margin: 0;
+  color: var(--brass-deep);
+  font-size: 24px;
 }
 
 .facts {
@@ -66,8 +66,6 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .facts dd {

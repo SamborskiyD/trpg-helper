@@ -1,0 +1,33 @@
+.layout {
+  display: grid;
+  gap: 36px;
+}
+
+.codeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.players {
+  display: grid;
+  gap: 18px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 26px;
+}
+
+.count {
+  padding: 2px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--brass-soft);
+  color: var(--brass-deep);
+  font-size: 14px;
+  font-weight: 700;
+}

@@ -25,7 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Character not found." }, { status: 404 });
   }
 
-  const name = row.name || "Unnamed mouse";
+  const name = row.name || "Unnamed character";
   const portraitUrl = row.avatar_path
     ? supabase.storage.from(PORTRAIT_BUCKET).getPublicUrl(row.avatar_path).data.publicUrl
     : null;

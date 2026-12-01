@@ -170,7 +170,7 @@ export function PortraitPanel({
         {hasPortrait ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- user/AI image from Supabase Storage */}
-            <img alt={`Portrait of ${name || "the mouse"}`} className={styles.image} src={portraitUrl} />
+            <img alt={`Portrait of ${name || "the character"}`} className={styles.image} src={portraitUrl} />
             <div className={styles.overlay}>{actions}</div>
           </>
         ) : (

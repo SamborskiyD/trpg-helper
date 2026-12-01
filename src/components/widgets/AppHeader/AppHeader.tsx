@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/features/auth/actions";
 import { getProfile } from "@/features/profile/get-profile";
-import { Avatar, Button } from "@/components/ui";
+import { Avatar, BrandMark, Button } from "@/components/ui";
+import { APP_NAME } from "@/lib/app";
 import styles from "./AppHeader.module.css";
+import { NavLinks } from "./NavLinks";
 
 async function AccountControls() {
   const profile = await getProfile();
@@ -28,16 +30,13 @@ async function AccountControls() {
 export function AppHeader() {
   return (
     <header className={styles.header}>
-      <Link aria-label="Mouse Archive — home" className={styles.brand} href="/">
-        <span aria-hidden="true" className={styles.mark}>
-          <svg fill="none" viewBox="0 0 40 40">
-            <path d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z" stroke="currentColor" strokeWidth="2" />
-            <path d="m5.5 12.5 14.5 8 14.5-8M20 21v15" stroke="currentColor" strokeWidth="2" />
-            <circle cx="20" cy="12" fill="currentColor" r="2.4" />
-          </svg>
-        </span>
-        Mouse Archive
+      <Link aria-label={`${APP_NAME} — home`} className={styles.brand} href="/">
+        <BrandMark />
+        {APP_NAME}
       </Link>
+      <Suspense fallback={<nav aria-label="Main" className={styles.nav} />}>
+        <NavLinks />
+      </Suspense>
       <Suspense fallback={<div className={styles.account} />}>
         <AccountControls />
       </Suspense>

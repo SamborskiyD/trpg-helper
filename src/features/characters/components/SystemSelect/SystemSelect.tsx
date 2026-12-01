@@ -1,26 +1,23 @@
-"use client";
+import Link from "next/link";
+import { SYSTEM_IDS, SYSTEMS, type SystemId } from "../../systems/meta";
+import styles from "./SystemSelect.module.css";
 
-import { useRouter } from "next/navigation";
-import { Dropdown, type DropdownOption } from "@/components/ui";
-import { isSystemId, SYSTEM_IDS, SYSTEMS, type SystemId } from "../../systems/meta";
-
-const OPTIONS: DropdownOption[] = SYSTEM_IDS.map((id) => ({
-  value: id,
-  label: SYSTEMS[id].name,
-  description: SYSTEMS[id].tagline,
-}));
-
-/** Game-system picker. Selecting a system reloads the list for it. */
-export function SystemSelect({ value }: { value: SystemId }) {
-  const router = useRouter();
+/** Game-system tabs. Each tab is a link, so the chosen system lives in the URL and can be shared. */
+export function SystemSelect({ value, basePath = "/" }: { value: SystemId; basePath?: string }) {
   return (
-    <Dropdown
-      label="Game system"
-      onChange={(next) => {
-        if (isSystemId(next)) router.push(`/?system=${next}`);
-      }}
-      options={OPTIONS}
-      value={value}
-    />
+    <nav aria-label="Game system" className={styles.tabs}>
+      {SYSTEM_IDS.map((id) => (
+        <Link
+          aria-current={id === value ? "page" : undefined}
+          className={styles.tab}
+          data-system={id}
+          href={`${basePath}?system=${id}`}
+          key={id}
+        >
+          <span aria-hidden="true" className={styles.dot} />
+          {SYSTEMS[id].name}
+        </Link>
+      ))}
+    </nav>
   );
 }

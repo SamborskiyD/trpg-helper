@@ -5,6 +5,7 @@ import path from "node:path";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import { buildMausritterInventory } from "./inventory";
 import type { PortraitImage } from "../portrait-image";
+import { safeText } from "../pdf-text";
 import type { MausritterSheet } from "./types";
 
 const TEMPLATE_PATH = path.join(
@@ -27,18 +28,6 @@ const INK = rgb(35 / 255, 31 / 255, 32 / 255);
  */
 function fromTop(yFromTop: number): number {
   return PAGE_HEIGHT - yFromTop;
-}
-
-/**
- * pdf-lib's standard (non-embedded) fonts can only encode WinAnsi text (roughly Latin-1 plus the
- * Windows-1252 extras) and throw on anything else — a drawText call would crash the whole export
- * over one bad character. The character name is free user text (and some SRD flavour text uses an
- * em dash), so every string drawn in this file is sanitized here first.
- */
-function safeText(text: string): string {
-  return Array.from(text)
-    .map((ch) => (ch.codePointAt(0)! <= 0xff ? ch : "?"))
-    .join("");
 }
 
 function drawText(page: PDFPage, text: string, x: number, yFromTop: number, size: number, font: PDFFont) {
@@ -194,7 +183,7 @@ export async function buildMausritterCharacterSheetPdf(
 
   // Name — box spans x 19.6-247.8; label ends around x=68, so the value starts a little after it.
   // Names can be up to 60 characters (see characterNameSchema), so shrink to fit rather than overflow.
-  drawFitted(page, name || "Unnamed mouse", 80, 44, 18, 9, 247.8 - 80 - 4, bold);
+  drawFitted(page, name || "Unnamed character", 80, 44, 18, 9, 247.8 - 80 - 4, bold);
 
   // Background — same box, second row (label ends around x=72).
   const background = sheet.extraBackground

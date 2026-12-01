@@ -3,6 +3,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import { safeText } from "../pdf-text";
 import type { KoboldsSheet } from "./types";
 
 const TEMPLATE_PATH = path.join(
@@ -22,13 +23,6 @@ const INK = rgb(0, 0, 0);
  */
 function fromTop(yFromTop: number): number {
   return PAGE_HEIGHT - yFromTop;
-}
-
-/** Standard (non-embedded) pdf-lib fonts only encode WinAnsi text; free user text needs sanitizing. */
-function safeText(text: string): string {
-  return Array.from(text)
-    .map((ch) => (ch.codePointAt(0)! <= 0xff ? ch : "?"))
-    .join("");
 }
 
 /** Draws left-aligned text at `size`, shrinking it (down to `minSize`) until it fits `maxWidth`. */

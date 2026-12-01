@@ -23,19 +23,20 @@
   gap: 12px;
   padding: 8px 18px;
   border-radius: var(--radius-pill);
-  background: var(--paper);
+  background: var(--sheet);
   box-shadow: var(--shadow-md);
 }
 
 .pipsLabel {
-  color: var(--blue-deep);
+  color: var(--ink);
   font-weight: 700;
 }
 
 .pipsValue {
+  font-family: var(--font-main);
+  font-weight: 700;
   flex: 1;
   font-size: 26px;
-  font-weight: 700;
   text-align: center;
 }
 
@@ -75,7 +76,7 @@
 /* Carried / worn slots: dashed outline, like the printed sheet. */
 .slot {
   border: 2px dashed rgb(122 108 90 / 45%);
-  background: var(--paper);
+  background: var(--sheet);
 }
 
 .slotTitle {
@@ -91,11 +92,12 @@
 }
 
 .packSlot {
-  background: var(--field);
+  background: var(--sheet-sunk);
   box-shadow: inset 0 1px 3px rgb(51 41 31 / 10%);
 }
 
 .number {
+  font-family: var(--font-main);
   color: rgb(122 108 90 / 55%);
   font-size: 40px;
   font-weight: 700;
@@ -103,13 +105,13 @@
 }
 
 .filled {
-  border-color: var(--orange);
-  background: var(--orange-soft);
+  border-color: var(--brass);
+  background: var(--brass-soft);
 }
 
 .filled .slotTitle,
 .filled .number {
-  color: var(--orange-deep);
+  color: var(--brass-deep);
 }
 
 .item {

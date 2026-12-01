@@ -25,23 +25,26 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const addHref = `/characters/new?system=${system}`;
 
   return (
-    <>
-      <PageHeader actions={<SystemSelect value={system} />} title="Your characters" />
+    <div data-system={system}>
+      <PageHeader title="Your characters" />
+      <SystemSelect value={system} />
 
       <div className={styles.toolbar}>
-        <h2 className={styles.listTitle}>
-          {meta.name}
-          <span className={styles.count}>{characters.length}</span>
-        </h2>
-        <ButtonLink href={addHref}>Add</ButtonLink>
+        <div>
+          <h2 className={styles.listTitle}>{meta.name}</h2>
+          <p className={styles.tagline}>
+            {meta.tagline}. {characters.length} saved {characters.length === 1 ? "character" : "characters"}.
+          </p>
+        </div>
+        {characters.length > 0 ? <ButtonLink href={addHref}>New character</ButtonLink> : null}
       </div>
 
       {characters.length === 0 ? (
         <EmptyState
-          action={<ButtonLink href={addHref}>Create your first mouse</ButtonLink>}
-          title="No characters yet"
+          action={<ButtonLink href={addHref}>Roll your first character</ButtonLink>}
+          title={`No ${meta.name} characters yet`}
         >
-          Roll up a {meta.name} character and it will show up here.
+          Roll one up in a few seconds. It will be saved here, ready to export or bring to a room.
         </EmptyState>
       ) : (
         <ul className={styles.grid}>
@@ -52,6 +55,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
           ))}
         </ul>
       )}
-    </>
+    </div>
   );
 }

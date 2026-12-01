@@ -1,55 +1,74 @@
 .header {
   display: flex;
-  min-height: 84px;
+  min-height: 60px;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
+  border-bottom: 1px solid var(--line);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--green-deep);
-  font-size: 22px;
+  color: var(--ink);
+  font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 
-.mark {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  padding: 7px;
-  border-radius: 12px;
-  background: var(--green);
-  box-shadow: var(--shadow-md);
-  color: white;
+.nav {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.navLink {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.current {
+  background: var(--hover);
+  color: var(--ink);
 }
 
 .account {
   display: flex;
-  min-height: 44px;
+  min-height: 40px;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
 }
 
 .profile {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 14px 4px 4px;
-  border-radius: var(--radius-pill);
-  background: var(--paper);
-  box-shadow: var(--shadow-sm);
+  gap: 8px;
+  padding: 3px 10px 3px 3px;
+  border-radius: var(--radius-md);
   color: var(--ink);
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 500;
   text-decoration: none;
 }
 
 .profile:hover {
-  box-shadow: var(--shadow-md);
+  background: var(--hover);
 }
 
 .name {
@@ -59,12 +78,24 @@
   white-space: nowrap;
 }
 
+@media (max-width: 720px) {
+  .header {
+    padding-top: 8px;
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0 0 8px -10px;
+  }
+}
+
 @media (max-width: 560px) {
   .name {
     display: none;
   }
 
   .profile {
-    padding-right: 4px;
+    padding-right: 3px;
   }
 }

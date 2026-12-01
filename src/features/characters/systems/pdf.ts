@@ -2,6 +2,8 @@ import "server-only";
 
 import { parseMausritterSheet } from "./mausritter/schema";
 import { buildMausritterCharacterSheetPdf } from "./mausritter/pdf";
+import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
+import { buildCallOfCthulhuCharacterSheetPdf } from "./call-of-cthulhu/pdf";
 import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
 import { buildKoboldsCharacterSheetPdf } from "./kobolds-ate-my-baby/pdf";
 import type { SystemId } from "./meta";
@@ -31,8 +33,9 @@ export async function buildCharacterPdf(
       const parsed = parseKoboldsSheet(sheet);
       return parsed ? buildKoboldsCharacterSheetPdf(parsed, name) : null;
     }
-    case "call-of-cthulhu":
-      // No official sheet template to fill yet — PDF export isn't available for this system.
-      return null;
+    case "call-of-cthulhu": {
+      const parsed = parseCallOfCthulhuSheet(sheet);
+      return parsed ? buildCallOfCthulhuCharacterSheetPdf(parsed, name) : null;
+    }
   }
 }

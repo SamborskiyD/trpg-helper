@@ -1,22 +1,25 @@
 .card {
-  padding: 28px;
+  padding: 24px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--sheet);
   box-shadow: var(--shadow-md);
+  color: var(--ink);
 }
 
 .danger {
-  background: linear-gradient(var(--danger-soft), var(--danger-soft)) top / 100% 6px no-repeat, var(--paper);
+  border-color: var(--danger);
 }
 
 .title {
-  margin: 0 0 6px;
-  font-size: 22px;
+  margin: 0 0 4px;
+  font-size: 20px;
 }
 
 .text {
+  max-width: 62ch;
   margin: 0 0 20px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.55;
 }

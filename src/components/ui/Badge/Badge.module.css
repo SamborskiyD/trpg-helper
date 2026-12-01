@@ -1,24 +1,24 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 12px;
-  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .blue {
-  background: var(--blue-soft);
-  color: var(--blue-deep);
+  background: var(--sea-soft);
+  color: var(--sea-deep);
 }
 
 .orange {
-  background: var(--orange-soft);
-  color: var(--orange-deep);
+  background: var(--brass-soft);
+  color: var(--brass-deep);
 }
 
 .green {
-  background: var(--green-soft);
-  color: var(--green-deep);
+  background: var(--moss-soft);
+  color: var(--moss-deep);
 }

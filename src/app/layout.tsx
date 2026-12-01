@@ -1,25 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Almendra } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/widgets";
+import { APP_DESCRIPTION, APP_NAME } from "@/lib/app";
 
-const almendra = Almendra({
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-almendra",
+  variable: "--font-instrument-sans",
 });
 
 export const metadata: Metadata = {
-  title: "Мишачий архів — генератор персонажів",
-  description:
-    "Створи героя для Mausritter і збережи його аркуш персонажа.",
-  applicationName: "Мишачий архів",
+  title: { default: `${APP_NAME} — character generator`, template: `%s — ${APP_NAME}` },
+  description: APP_DESCRIPTION,
+  applicationName: APP_NAME,
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Мишачий архів",
+    title: APP_NAME,
     statusBarStyle: "default",
   },
   icons: {
@@ -32,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2f7aa6",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -43,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html className={almendra.variable} lang="en">
+    <html className={instrumentSans.variable} lang="en">
       <body>
         <ServiceWorkerRegistration />
         {children}
