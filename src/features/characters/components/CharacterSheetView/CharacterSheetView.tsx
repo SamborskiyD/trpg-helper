@@ -1,8 +1,10 @@
 import { parseMausritterSheet } from "../../systems/mausritter/schema";
 import { parseKoboldsSheet } from "../../systems/kobolds-ate-my-baby/schema";
+import { parseCallOfCthulhuSheet } from "../../systems/call-of-cthulhu/schema";
 import type { SystemId } from "../../systems/meta";
 import type { ReactNode } from "react";
 import { Alert } from "@/components/ui";
+import { CallOfCthulhuSheet } from "../CallOfCthulhuSheet";
 import { KoboldsSheet } from "../KoboldsSheet";
 import { MausritterSheet } from "../MausritterSheet";
 
@@ -39,6 +41,14 @@ export function CharacterSheetView({
         return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
       }
       return <KoboldsSheet name={name} nameSlot={nameSlot} sheet={parsed} />;
+    }
+    case "call-of-cthulhu": {
+      if (sheet === null) return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={null} />;
+      const parsed = parseCallOfCthulhuSheet(sheet);
+      if (!parsed) {
+        return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
+      }
+      return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={parsed} />;
     }
   }
 }

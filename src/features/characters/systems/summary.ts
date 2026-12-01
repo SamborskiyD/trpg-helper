@@ -1,5 +1,6 @@
 import { parseMausritterSheet } from "./mausritter/schema";
 import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
+import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
 import type { SystemId } from "./meta";
 
 export type CharacterSummary = {
@@ -31,6 +32,18 @@ export function summarizeSheet(system: SystemId, sheet: unknown): CharacterSumma
         stats: [
           { label: "Role", value: s.role.name },
           { label: "Flavor", value: s.flavor.name },
+        ],
+      };
+    }
+    case "call-of-cthulhu": {
+      const s = parseCallOfCthulhuSheet(sheet);
+      if (!s) return null;
+      return {
+        subtitle: s.occupation.name,
+        stats: [
+          { label: "SAN", value: s.derived.san },
+          { label: "HP", value: s.derived.hp },
+          { label: "Luck", value: s.luck },
         ],
       };
     }

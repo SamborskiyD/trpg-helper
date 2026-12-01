@@ -14,6 +14,7 @@ export function buildAvatarPrompt(system: SystemId, sheet: unknown): string | nu
       return parsed ? buildMausritterAvatarPrompt(parsed) : null;
     }
     case "kobolds-ate-my-baby":
+    case "call-of-cthulhu":
       // No portrait slot on this system's sheet (see SYSTEMS[...].hasPortrait) — nothing to paint.
       return null;
   }

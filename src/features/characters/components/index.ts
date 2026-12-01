@@ -1,3 +1,4 @@
+export { CallOfCthulhuSheet } from "./CallOfCthulhuSheet";
 export { CharacterCard } from "./CharacterCard";
 export { CharacterSheetView } from "./CharacterSheetView";
 export { DeleteCharacterButton } from "./DeleteCharacterButton";

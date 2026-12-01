@@ -1,0 +1,210 @@
+.sheet {
+  display: grid;
+  gap: 28px;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 24px;
+}
+
+.identity {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field + .field {
+  padding-top: 14px;
+  border-top: 2px solid var(--field);
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(28px, 4.5vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.occupation {
+  margin: 0;
+  color: var(--orange-deep);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.derivedGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  gap: 12px;
+}
+
+.derivedGrid > div {
+  display: grid;
+  justify-items: center;
+  padding: 8px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--field);
+}
+
+.derivedGrid dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.derivedGrid dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.charGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+}
+
+.charBox {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--field);
+}
+
+.charLabel {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.charValue {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--blue-deep);
+}
+
+.skillsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  gap: 10px 20px;
+}
+
+.skillsGrid > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--field);
+}
+
+.skillsGrid dt {
+  font-size: 15px;
+}
+
+.skillsGrid dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--orange-deep);
+}
+
+.backstoryList {
+  display: grid;
+  margin: 0;
+  gap: 14px;
+}
+
+.backstoryList dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.backstoryList dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.keyConnection dt {
+  color: var(--orange-deep);
+}
+
+.star {
+  color: var(--orange-deep);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .derivedGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .charGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .skillsGrid {
+    grid-template-columns: 1fr;
+  }
+}

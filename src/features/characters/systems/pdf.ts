@@ -31,5 +31,8 @@ export async function buildCharacterPdf(
       const parsed = parseKoboldsSheet(sheet);
       return parsed ? buildKoboldsCharacterSheetPdf(parsed, name) : null;
     }
+    case "call-of-cthulhu":
+      // No official sheet template to fill yet — PDF export isn't available for this system.
+      return null;
   }
 }
