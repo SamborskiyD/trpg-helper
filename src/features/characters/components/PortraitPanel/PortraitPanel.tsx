@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Alert, CopyIcon, IconButton, SparkleIcon, UploadIcon } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { generatePortrait, getCharacterAvatarPrompt, uploadCharacterPortrait } from "../../portrait-actions";
-import { PORTRAIT_BUCKET } from "../../portraits";
+import { AI_PORTRAIT_GENERATION_ENABLED, PORTRAIT_BUCKET } from "../../portraits";
 import { PORTRAIT_FILE_EXTENSIONS, validatePortraitFile } from "../../schemas";
 import styles from "./PortraitPanel.module.css";
 
@@ -137,14 +137,16 @@ export function PortraitPanel({
   // placeholder (or the disabled state once there's a picture) already carries the "busy" signal.
   const actions = (
     <>
-      <IconButton
-        aria-busy={busy === "generate" || undefined}
-        disabled={!canGenerateAi || busyWithAnything}
-        label="Generate avatar"
-        onClick={generate}
-      >
-        <SparkleIcon size={18} />
-      </IconButton>
+      {AI_PORTRAIT_GENERATION_ENABLED ? (
+        <IconButton
+          aria-busy={busy === "generate" || undefined}
+          disabled={!canGenerateAi || busyWithAnything}
+          label="Generate avatar"
+          onClick={generate}
+        >
+          <SparkleIcon size={18} />
+        </IconButton>
+      ) : null}
       <IconButton
         aria-busy={busy === "upload" || undefined}
         disabled={busyWithAnything}

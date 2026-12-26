@@ -6,3 +6,6 @@ export const PORTRAIT_BUCKET = "character-portraits";
  * see uploadCharacterPortrait in portrait-actions.ts, which does not touch this quota.
  */
 export const PORTRAITS_PER_CHARACTER = 1;
+
+/** Set to true to bring back in-app AI portrait generation. Upload and "copy prompt" don't depend on it. */
+export const AI_PORTRAIT_GENERATION_ENABLED: boolean = false;

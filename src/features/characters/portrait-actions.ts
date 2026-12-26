@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { generateImage, ImageGenerationError, type ImageGenerationErrorCode } from "@/lib/image-generation";
 import { requireUser } from "@/lib/supabase/authed";
 import type { ActionResult } from "@/lib/validation";
-import { PORTRAIT_BUCKET, PORTRAITS_PER_CHARACTER } from "./portraits";
+import { AI_PORTRAIT_GENERATION_ENABLED, PORTRAIT_BUCKET, PORTRAITS_PER_CHARACTER } from "./portraits";
 import { characterIdSchema } from "./schemas";
 import { buildAvatarPrompt } from "./systems/avatar";
 import { isSystemId } from "./systems/meta";
@@ -38,6 +38,11 @@ const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "web
  */
 export async function generatePortrait(characterId: unknown): Promise<ActionResult> {
   const { supabase, user } = await requireUser("/");
+
+  // Hiding the button isn't enough: a server action can still be called directly.
+  if (!AI_PORTRAIT_GENERATION_ENABLED) {
+    return { ok: false, message: "Portrait painting is currently unavailable." };
+  }
 
   if (!(await characterIdSchema.isValid(characterId))) {
     return { ok: false, message: "Character not found." };
