@@ -1,49 +1,61 @@
+import type { Locale } from "@/i18n/config";
 import { parseMausritterSheet } from "./mausritter/schema";
+import { localizeMausritter } from "./mausritter/localize";
 import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
+import { localizeKobolds } from "./kobolds-ate-my-baby/localize";
 import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
+import { localizeCallOfCthulhu } from "./call-of-cthulhu/localize";
 import type { SystemId } from "./meta";
+
+export type StatKey = "str" | "dex" | "wil" | "hp" | "role" | "flavor" | "san" | "luck";
 
 export type CharacterSummary = {
   subtitle: string;
-  stats: { label: string; value: number | string }[];
+  stats: { key: StatKey; value: number | string }[];
 };
 
-/** Short card summary of a stored sheet. Returns null if the stored JSON is not valid. */
-export function summarizeSheet(system: SystemId, sheet: unknown): CharacterSummary | null {
+/**
+ * Short card summary of a stored sheet, with values in `locale` (labels are keys in the `stats`
+ * messages). Returns null if the stored JSON is not valid.
+ */
+export function summarizeSheet(system: SystemId, sheet: unknown, locale: Locale): CharacterSummary | null {
   switch (system) {
     case "mausritter": {
-      const s = parseMausritterSheet(sheet);
-      if (!s) return null;
+      const parsed = parseMausritterSheet(sheet);
+      if (!parsed) return null;
+      const s = localizeMausritter(parsed, locale).sheet;
       return {
         subtitle: s.background.name,
         stats: [
-          { label: "STR", value: s.attributes.str },
-          { label: "DEX", value: s.attributes.dex },
-          { label: "WIL", value: s.attributes.wil },
-          { label: "HP", value: s.hp },
+          { key: "str", value: s.attributes.str },
+          { key: "dex", value: s.attributes.dex },
+          { key: "wil", value: s.attributes.wil },
+          { key: "hp", value: s.hp },
         ],
       };
     }
     case "kobolds-ate-my-baby": {
-      const s = parseKoboldsSheet(sheet);
-      if (!s) return null;
+      const parsed = parseKoboldsSheet(sheet);
+      if (!parsed) return null;
+      const s = localizeKobolds(parsed, locale);
       return {
         subtitle: s.job.name,
         stats: [
-          { label: "Role", value: s.role.name },
-          { label: "Flavor", value: s.flavor.name },
+          { key: "role", value: s.role.name },
+          { key: "flavor", value: s.flavor.name },
         ],
       };
     }
     case "call-of-cthulhu": {
-      const s = parseCallOfCthulhuSheet(sheet);
-      if (!s) return null;
+      const parsed = parseCallOfCthulhuSheet(sheet);
+      if (!parsed) return null;
+      const s = localizeCallOfCthulhu(parsed, locale);
       return {
         subtitle: s.occupation.name,
         stats: [
-          { label: "SAN", value: s.derived.san },
-          { label: "HP", value: s.derived.hp },
-          { label: "Luck", value: s.luck },
+          { key: "san", value: s.derived.san },
+          { key: "hp", value: s.derived.hp },
+          { key: "luck", value: s.luck },
         ],
       };
     }

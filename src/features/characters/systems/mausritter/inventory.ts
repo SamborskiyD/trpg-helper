@@ -37,6 +37,11 @@ function toPack(state: Mutable, label: string) {
   else state.pack[i] = { label };
 }
 
+/** How the chosen weapon reads in an inventory slot. */
+export function weaponLabel(weapon: MausritterSheet["weapon"]): string {
+  return `${weapon.name} (${weapon.kind.toLowerCase()}, ${weapon.damage})`;
+}
+
 /**
  * Lays a character's gear out in the sheet's slots, following the SRD:
  * weapons are carried in the paws (two-handed ones use both), armour is worn
@@ -52,7 +57,7 @@ export function buildMausritterInventory(sheet: MausritterSheet): MausritterInve
     overflow: [],
   };
 
-  const weaponLabel = `${sheet.weapon.name} (${sheet.weapon.kind.toLowerCase()}, ${sheet.weapon.damage})`;
+  const weapon = weaponLabel(sheet.weapon);
   const twoHandedWeapon = sheet.weapon.kind === "Heavy" || sheet.weapon.kind === "Heavy ranged";
   const backgroundItems = [
     ...sheet.background.items,
@@ -62,10 +67,10 @@ export function buildMausritterInventory(sheet: MausritterSheet): MausritterInve
 
   // 1. The chosen weapon always gets the paws.
   if (twoHandedWeapon) {
-    state.paws[0] = { label: weaponLabel };
-    state.paws[1] = { label: weaponLabel, continued: true };
+    state.paws[0] = { label: weapon };
+    state.paws[1] = { label: weapon, continued: true };
   } else {
-    state.paws[0] = { label: weaponLabel };
+    state.paws[0] = { label: weapon };
   }
 
   // 2. Everything else, in order of how constrained its slot is.

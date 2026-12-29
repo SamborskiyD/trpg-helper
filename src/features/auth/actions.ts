@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { msg } from "@/i18n/messages";
 import { createClient } from "@/lib/supabase/server";
 import { safeRedirectPath, validateInput, type ActionResult } from "@/lib/validation";
 import { loginSchema, signupSchema } from "./schemas";
@@ -34,8 +35,8 @@ export async function signInWithPassword(input: unknown): Promise<ActionResult> 
       ok: false,
       message:
         error.code === "email_not_confirmed"
-          ? "Confirm your email first — check your inbox for the link."
-          : "Invalid email or password.",
+          ? msg("errors.emailNotConfirmed")
+          : msg("errors.invalidCredentials"),
     };
   }
 
@@ -59,15 +60,12 @@ export async function signUpWithPassword(input: unknown): Promise<ActionResult> 
   });
 
   if (error) {
-    return { ok: false, message: "We couldn't create your account. Please try again." };
+    return { ok: false, message: msg("errors.signUpFailed") };
   }
 
   // With email confirmation enabled there is no session until the link is opened.
   if (!data.session) {
-    return {
-      ok: true,
-      message: "Check your email — we sent a link to confirm your account.",
-    };
+    return { ok: true, message: msg("status.confirmEmail") };
   }
 
   return { ok: true, redirectTo: "/" };

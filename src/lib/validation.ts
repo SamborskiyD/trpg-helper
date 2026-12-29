@@ -1,9 +1,10 @@
 import type { AnyObjectSchema, InferType, ValidationError } from "yup";
+import type { MessageKey } from "@/i18n/messages";
 
-/** Result every server action returns to a Formik form. */
+/** Result every server action returns to a Formik form. Texts are message keys, not prose. */
 export type ActionResult = {
   ok: boolean;
-  message?: string;
+  message?: MessageKey;
   fieldErrors?: Record<string, string>;
   redirectTo?: string;
 };

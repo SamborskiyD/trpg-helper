@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { msg, type MessageKey } from "@/i18n/messages";
 import { requireUser } from "@/lib/supabase/authed";
 import { validateInput, type ActionResult } from "@/lib/validation";
 import { PORTRAIT_BUCKET } from "./portraits";
@@ -10,12 +11,12 @@ import { isSystemId, type SystemId } from "./systems/meta";
 
 export type GenerateResult =
   | { ok: true; character: GeneratedCharacter }
-  | { ok: false; message: string };
+  | { ok: false; message: MessageKey };
 
 /** Rolls a new character on the server. Nothing is stored until the user saves. */
 export async function generateCharacter(system: unknown): Promise<GenerateResult> {
   await requireUser("/characters/new");
-  if (!isSystemId(system)) return { ok: false, message: "Unknown game system." };
+  if (!isSystemId(system)) return { ok: false, message: msg("errors.unknownSystem") };
   return { ok: true, character: generateForSystem(system) };
 }
 
@@ -31,13 +32,13 @@ export async function saveCharacter(input: unknown): Promise<SaveResult> {
     return {
       ok: false,
       fieldErrors: nameError ? { name: nameError } : undefined,
-      message: Object.keys(others).length ? "This character sheet is not valid. Generate it again." : undefined,
+      message: Object.keys(others).length ? msg("errors.invalidSheet") : undefined,
     };
   }
 
   const { system, name, sheet } = parsed.values;
   const cleanSheet = validateSheet(system as SystemId, sheet);
-  if (!cleanSheet) return { ok: false, message: "This character sheet is not valid. Generate it again." };
+  if (!cleanSheet) return { ok: false, message: msg("errors.invalidSheet") };
 
   const { data, error } = await supabase
     .from("character_sheets")
@@ -46,7 +47,7 @@ export async function saveCharacter(input: unknown): Promise<SaveResult> {
     .single();
 
   if (error || !data) {
-    return { ok: false, message: "We couldn't save your character. Please try again." };
+    return { ok: false, message: msg("errors.saveCharacterFailed") };
   }
   return { ok: true, id: data.id };
 }
@@ -66,7 +67,7 @@ export async function deleteCharacter(id: unknown): Promise<ActionResult | void>
     .select("system_type, avatar_path")
     .maybeSingle();
 
-  if (error) return { ok: false, message: "We couldn't delete this character. Please try again." };
+  if (error) return { ok: false, message: msg("errors.deleteCharacterFailed") };
 
   // Storage files are not removed by the row delete.
   if (data?.avatar_path) {

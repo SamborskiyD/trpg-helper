@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type InputHTMLAttributes } from "react";
+import { useTranslations } from "next-intl";
 import { cx } from "@/lib/cx";
 import { EyeIcon, EyeOffIcon } from "../Icons/Icons";
 import styles from "./Input.module.css";
@@ -16,6 +17,7 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
 
 /** Labelled text input. Password fields get a button that shows or hides what's typed. */
 export function Input({ label, error, hint, id, hideLabel, className, type, ...rest }: InputProps) {
+  const t = useTranslations("common");
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
@@ -42,7 +44,7 @@ export function Input({ label, error, hint, id, hideLabel, className, type, ...r
         <div className={styles.control}>
           {input}
           <button
-            aria-label={revealed ? "Hide password" : "Show password"}
+            aria-label={revealed ? t("hidePassword") : t("showPassword")}
             aria-pressed={revealed}
             className={styles.toggle}
             onClick={() => setRevealed((value) => !value)}

@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { msg, type MessageKey } from "@/i18n/messages";
 import { generateImage, ImageGenerationError, type ImageGenerationErrorCode } from "@/lib/image-generation";
 import { requireUser } from "@/lib/supabase/authed";
 import type { ActionResult } from "@/lib/validation";
@@ -20,14 +21,14 @@ const NO_DAILY_LIMIT = 1_000_000;
 const configuredDailyLimit = Number.parseInt(process.env.PORTRAIT_DAILY_LIMIT ?? "", 10);
 const DAILY_LIMIT = configuredDailyLimit > 0 ? configuredDailyLimit : NO_DAILY_LIMIT;
 
-const FAILED = "We couldn't paint a portrait right now. Please try again.";
+const FAILED = msg("errors.portraitFailed");
 
 /** What the user sees for each provider failure (details stay in the server log). */
-const PROVIDER_MESSAGES: Partial<Record<ImageGenerationErrorCode, string>> = {
-  not_configured: "Portrait painting isn't set up on this server yet.",
-  billing: "Portrait painting needs a paid plan with the image provider, and this server's account is still on the free tier.",
-  capacity: "The painter is out of paint for today. Please try again later.",
-  blocked: "The painter couldn't paint this one. Try again for a different result.",
+const PROVIDER_MESSAGES: Partial<Record<ImageGenerationErrorCode, MessageKey>> = {
+  not_configured: "errors.portraitNotConfigured",
+  billing: "errors.portraitBilling",
+  capacity: "errors.portraitCapacity",
+  blocked: "errors.portraitBlocked",
 };
 
 const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
@@ -41,11 +42,11 @@ export async function generatePortrait(characterId: unknown): Promise<ActionResu
 
   // Hiding the button isn't enough: a server action can still be called directly.
   if (!AI_PORTRAIT_GENERATION_ENABLED) {
-    return { ok: false, message: "Portrait painting is currently unavailable." };
+    return { ok: false, message: msg("errors.portraitUnavailable") };
   }
 
   if (!(await characterIdSchema.isValid(characterId))) {
-    return { ok: false, message: "Character not found." };
+    return { ok: false, message: msg("errors.characterNotFound") };
   }
 
   const { data: row } = await supabase
@@ -55,10 +56,10 @@ export async function generatePortrait(characterId: unknown): Promise<ActionResu
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (!row || !isSystemId(row.system_type)) return { ok: false, message: "Character not found." };
+  if (!row || !isSystemId(row.system_type)) return { ok: false, message: msg("errors.characterNotFound") };
 
   const prompt = buildAvatarPrompt(row.system_type, row.stats_json);
-  if (!prompt) return { ok: false, message: "This character sheet can't be turned into a portrait." };
+  if (!prompt) return { ok: false, message: msg("errors.portraitNotPaintable") };
 
   // Reserve a slot (per-character and daily limits) before spending any image quota.
   const { data: slotId, error: slotError } = await supabase.rpc("reserve_portrait_slot", {
@@ -70,18 +71,12 @@ export async function generatePortrait(characterId: unknown): Promise<ActionResu
     const reason = slotError?.message ?? "";
     // Check the per-character error first: its name contains the daily-limit one.
     if (reason.includes("character_portrait_limit_reached")) {
-      return {
-        ok: false,
-        message:
-          PORTRAITS_PER_CHARACTER === 1
-            ? "This character has already used its one AI portrait. Upload an image instead."
-            : `This character has used all ${PORTRAITS_PER_CHARACTER} of its AI portraits.`,
-      };
+      return { ok: false, message: msg("errors.portraitUsed") };
     }
     if (reason.includes("portrait_limit_reached")) {
-      return { ok: false, message: `You can paint ${DAILY_LIMIT} portraits a day. Try again tomorrow.` };
+      return { ok: false, message: msg("errors.portraitDailyLimit") };
     }
-    if (reason.includes("character_not_found")) return { ok: false, message: "Character not found." };
+    if (reason.includes("character_not_found")) return { ok: false, message: msg("errors.characterNotFound") };
     return { ok: false, message: FAILED };
   }
   const refund = () => supabase.rpc("refund_portrait_slot", { p_id: slotId });
@@ -123,7 +118,7 @@ export async function generatePortrait(characterId: unknown): Promise<ActionResu
     await supabase.storage.from(PORTRAIT_BUCKET).remove([row.avatar_path]);
   }
 
-  return { ok: true, message: "Portrait ready." };
+  return { ok: true, message: msg("status.portraitReady") };
 }
 
 /**
@@ -135,10 +130,10 @@ export async function uploadCharacterPortrait(characterId: unknown, path: unknow
   const { supabase, user } = await requireUser("/");
 
   if (!(await characterIdSchema.isValid(characterId))) {
-    return { ok: false, message: "Character not found." };
+    return { ok: false, message: msg("errors.characterNotFound") };
   }
   if (typeof path !== "string" || !PORTRAIT_FILE_PATTERN.test(path) || !path.startsWith(`${user.id}/`)) {
-    return { ok: false, message: "Invalid image." };
+    return { ok: false, message: msg("errors.invalidImage") };
   }
 
   const { data: row } = await supabase
@@ -149,7 +144,7 @@ export async function uploadCharacterPortrait(characterId: unknown, path: unknow
     .maybeSingle();
   if (!row) {
     await supabase.storage.from(PORTRAIT_BUCKET).remove([path]); // orphaned upload; clean up
-    return { ok: false, message: "Character not found." };
+    return { ok: false, message: msg("errors.characterNotFound") };
   }
 
   const { error } = await supabase
@@ -159,7 +154,7 @@ export async function uploadCharacterPortrait(characterId: unknown, path: unknow
     .eq("user_id", user.id);
   if (error) {
     await supabase.storage.from(PORTRAIT_BUCKET).remove([path]);
-    return { ok: false, message: "We couldn't save your image. Please try again." };
+    return { ok: false, message: msg("errors.saveImageFailed") };
   }
 
   // Replace the previous portrait file, if any (AI-generated or previously uploaded).
@@ -167,10 +162,10 @@ export async function uploadCharacterPortrait(characterId: unknown, path: unknow
     await supabase.storage.from(PORTRAIT_BUCKET).remove([row.avatar_path]);
   }
 
-  return { ok: true, message: "Portrait updated." };
+  return { ok: true, message: msg("status.portraitUpdated") };
 }
 
-export type PromptResult = { ok: true; prompt: string } | { ok: false; message: string };
+export type PromptResult = { ok: true; prompt: string } | { ok: false; message: MessageKey };
 
 /**
  * Returns the same art-direction prompt generatePortrait would use, so a user who has already
@@ -180,7 +175,7 @@ export async function getCharacterAvatarPrompt(characterId: unknown): Promise<Pr
   const { supabase, user } = await requireUser("/");
 
   if (!(await characterIdSchema.isValid(characterId))) {
-    return { ok: false, message: "Character not found." };
+    return { ok: false, message: msg("errors.characterNotFound") };
   }
 
   const { data: row } = await supabase
@@ -189,10 +184,10 @@ export async function getCharacterAvatarPrompt(characterId: unknown): Promise<Pr
     .eq("id", characterId as string)
     .eq("user_id", user.id)
     .maybeSingle();
-  if (!row || !isSystemId(row.system_type)) return { ok: false, message: "Character not found." };
+  if (!row || !isSystemId(row.system_type)) return { ok: false, message: msg("errors.characterNotFound") };
 
   const prompt = buildAvatarPrompt(row.system_type, row.stats_json);
-  if (!prompt) return { ok: false, message: "This character sheet can't be turned into a prompt." };
+  if (!prompt) return { ok: false, message: msg("errors.promptUnavailable") };
 
   return { ok: true, prompt };
 }

@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from "next-intl";
 import { Avatar, Badge } from "@/components/ui";
 import { CharacterSheetView } from "@/features/characters/components";
 import { SYSTEMS } from "@/features/characters/systems/meta";
@@ -8,11 +9,15 @@ import styles from "./RoomRoster.module.css";
 
 /** One collapsible entry per player: summary line closed, the full character sheet open. */
 export function RoomRoster({ roomId, entries }: { roomId: string; entries: RosterEntry[] }) {
+  const locale = useLocale();
+  const t = useTranslations("rooms");
+  const portrait = useTranslations("portrait");
+
   return (
     <ul className={styles.list}>
       {entries.map((entry) => {
-        const characterName = entry.characterName || "Unnamed";
-        const subtitle = summarizeSheet(entry.system, entry.sheet)?.subtitle;
+        const characterName = entry.characterName || t("unnamed");
+        const subtitle = summarizeSheet(entry.system, entry.sheet, locale)?.subtitle;
         const showPortrait = SYSTEMS[entry.system].hasPortrait && entry.portraitUrl;
 
         return (
@@ -22,7 +27,9 @@ export function RoomRoster({ roomId, entries }: { roomId: string; entries: Roste
                 <Avatar name={characterName} size={44} src={entry.portraitUrl} />
                 <span className={styles.titles}>
                   <span className={styles.character}>{characterName}</span>
-                  <span className={styles.player}>played by {entry.playerName || "a player"}</span>
+                  <span className={styles.player}>
+                    {t("playedBy", { player: entry.playerName || t("aPlayer") })}
+                  </span>
                 </span>
                 {subtitle ? <Badge tone="green">{subtitle}</Badge> : null}
               </summary>
@@ -36,7 +43,7 @@ export function RoomRoster({ roomId, entries }: { roomId: string; entries: Roste
                   portraitAction={
                     showPortrait ? (
                       // eslint-disable-next-line @next/next/no-img-element -- user/AI image from Supabase Storage
-                      <img alt={`Portrait of ${characterName}`} className={styles.portrait} src={entry.portraitUrl!} />
+                      <img alt={portrait("alt", { name: characterName })} className={styles.portrait} src={entry.portraitUrl!} />
                     ) : undefined
                   }
                   sheet={entry.sheet}

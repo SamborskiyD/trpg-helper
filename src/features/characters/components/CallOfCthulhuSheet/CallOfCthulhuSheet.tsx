@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Card, CardTitle } from "@/components/ui";
 import type { CallOfCthulhuSheet as Sheet } from "../../systems/call-of-cthulhu/types";
 import styles from "./CallOfCthulhuSheet.module.css";
@@ -13,19 +14,17 @@ type Props = {
 
 const DASH = "—";
 
-const CHARACTERISTICS: Array<[key: keyof Sheet["characteristics"], label: string]> = [
-  ["str", "STR"], ["con", "CON"], ["siz", "SIZ"], ["dex", "DEX"],
-  ["app", "APP"], ["int", "INT"], ["pow", "POW"], ["edu", "EDU"],
-];
+const CHARACTERISTICS = ["str", "con", "siz", "dex", "app", "int", "pow", "edu"] as const;
 
-const BACKSTORY_FIELDS: Array<[key: Sheet["backstory"]["keyConnection"], label: string]> = [
-  ["description", "Personal Description"],
-  ["ideology", "Ideology/Beliefs"],
-  ["significantPerson", "Significant Person"],
-  ["meaningfulLocation", "Meaningful Location"],
-  ["treasuredPossession", "Treasured Possession"],
-  ["trait", "Trait"],
-];
+/** Each key is also the name of its heading in the `sheet.cthulhu` messages. */
+const BACKSTORY_FIELDS = [
+  "description",
+  "ideology",
+  "significantPerson",
+  "meaningfulLocation",
+  "treasuredPossession",
+  "trait",
+] as const;
 
 function backstoryValue(sheet: Sheet, key: Sheet["backstory"]["keyConnection"]): string {
   switch (key) {
@@ -44,16 +43,15 @@ function backstoryValue(sheet: Sheet, key: Sheet["backstory"]["keyConnection"]):
   }
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /**
  * Call of Cthulhu 7th Edition investigator sheet. This system has no portrait slot (see
  * SYSTEMS["call-of-cthulhu"].hasPortrait) and no PDF export yet (no official sheet template on
  * file) — this is the web display only.
  */
 export function CallOfCthulhuSheet({ sheet, name, nameSlot }: Props) {
+  const t = useTranslations("sheet.cthulhu");
+  const tSheet = useTranslations("sheet");
+  const stats = useTranslations("stats");
   const skillEntries = sheet ? Object.entries(sheet.skills).sort((a, b) => b[1] - a[1]) : [];
 
   return (
@@ -61,58 +59,58 @@ export function CallOfCthulhuSheet({ sheet, name, nameSlot }: Props) {
       <div className={styles.top}>
         <Card className={styles.identity}>
           <div className={styles.field}>
-            <span className={styles.caption}>Name</span>
+            <span className={styles.caption}>{tSheet("name")}</span>
             {nameSlot ?? <p className={styles.name}>{name || DASH}</p>}
           </div>
           <div className={styles.field}>
-            <span className={styles.caption}>Occupation</span>
+            <span className={styles.caption}>{t("occupation")}</span>
             <p className={styles.occupation}>{sheet ? sheet.occupation.name : DASH}</p>
           </div>
           <dl className={styles.facts}>
             <div>
-              <dt>Age</dt>
+              <dt>{t("age")}</dt>
               <dd>{sheet ? sheet.age : DASH}</dd>
             </div>
             <div>
-              <dt>Gender</dt>
-              <dd>{sheet ? capitalize(sheet.gender) : DASH}</dd>
+              <dt>{t("gender")}</dt>
+              <dd>{sheet ? t(sheet.gender) : DASH}</dd>
             </div>
             <div>
-              <dt>Credit Rating</dt>
+              <dt>{t("creditRating")}</dt>
               <dd>{sheet ? sheet.occupation.creditRating : DASH}</dd>
             </div>
           </dl>
         </Card>
 
         <Card aria-labelledby="derived-title">
-          <CardTitle id="derived-title">Derived Attributes</CardTitle>
+          <CardTitle id="derived-title">{t("derived")}</CardTitle>
           <dl className={styles.derivedGrid}>
             <div>
-              <dt>HP</dt>
+              <dt>{stats("hp")}</dt>
               <dd>{sheet ? sheet.derived.hp : DASH}</dd>
             </div>
             <div>
-              <dt>MP</dt>
+              <dt>{stats("mp")}</dt>
               <dd>{sheet ? sheet.derived.mp : DASH}</dd>
             </div>
             <div>
-              <dt>SAN</dt>
+              <dt>{stats("san")}</dt>
               <dd>{sheet ? sheet.derived.san : DASH}</dd>
             </div>
             <div>
-              <dt>Luck</dt>
+              <dt>{stats("luck")}</dt>
               <dd>{sheet ? sheet.luck : DASH}</dd>
             </div>
             <div>
-              <dt>Move</dt>
+              <dt>{t("move")}</dt>
               <dd>{sheet ? sheet.derived.move : DASH}</dd>
             </div>
             <div>
-              <dt>Damage Bonus</dt>
+              <dt>{t("damageBonus")}</dt>
               <dd>{sheet ? sheet.derived.damageBonus : DASH}</dd>
             </div>
             <div>
-              <dt>Build</dt>
+              <dt>{t("build")}</dt>
               <dd>{sheet ? sheet.derived.build : DASH}</dd>
             </div>
           </dl>
@@ -120,11 +118,11 @@ export function CallOfCthulhuSheet({ sheet, name, nameSlot }: Props) {
       </div>
 
       <Card aria-labelledby="characteristics-title">
-        <CardTitle id="characteristics-title">Characteristics</CardTitle>
+        <CardTitle id="characteristics-title">{t("characteristics")}</CardTitle>
         <div className={styles.charGrid}>
-          {CHARACTERISTICS.map(([key, label]) => (
+          {CHARACTERISTICS.map((key) => (
             <div className={styles.charBox} key={key}>
-              <span className={styles.charLabel}>{label}</span>
+              <span className={styles.charLabel}>{stats(key)}</span>
               <span className={styles.charValue}>{sheet ? sheet.characteristics[key] : DASH}</span>
             </div>
           ))}
@@ -132,7 +130,7 @@ export function CallOfCthulhuSheet({ sheet, name, nameSlot }: Props) {
       </Card>
 
       <Card aria-labelledby="skills-title">
-        <CardTitle id="skills-title">Skills</CardTitle>
+        <CardTitle id="skills-title">{t("skills")}</CardTitle>
         {skillEntries.length > 0 ? (
           <dl className={styles.skillsGrid}>
             {skillEntries.map(([skillName, value]) => (
@@ -143,17 +141,17 @@ export function CallOfCthulhuSheet({ sheet, name, nameSlot }: Props) {
             ))}
           </dl>
         ) : (
-          <p className={styles.hint}>Nothing rolled yet.</p>
+          <p className={styles.hint}>{t("noSkills")}</p>
         )}
       </Card>
 
       <Card aria-labelledby="backstory-title">
-        <CardTitle id="backstory-title">Backstory</CardTitle>
+        <CardTitle id="backstory-title">{t("backstory")}</CardTitle>
         <dl className={styles.backstoryList}>
-          {BACKSTORY_FIELDS.map(([key, label]) => (
+          {BACKSTORY_FIELDS.map((key) => (
             <div className={sheet?.backstory.keyConnection === key ? styles.keyConnection : undefined} key={key}>
               <dt>
-                {label}
+                {t(key)}
                 {sheet?.backstory.keyConnection === key ? <span className={styles.star}> {"★"}</span> : null}
               </dt>
               <dd>{sheet ? backstoryValue(sheet, key) : DASH}</dd>

@@ -2,10 +2,14 @@ import "server-only";
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { PDFDocument, StandardFonts, type PDFForm } from "pdf-lib";
+import { PDFDocument, type PDFFont, type PDFForm } from "pdf-lib";
+import type { Locale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/translator";
 import { financesForCreditRating } from "./finances";
+import { localizeCallOfCthulhu, localizeNone, localizeSkillName, localizeSpecialization } from "./localize";
 import { baseChanceFor } from "./skills";
-import { safeText } from "../pdf-text";
+import { embedSheetFont } from "../pdf-fonts";
+import { fitLine, needsUnicodeFont, textFor, wrapText } from "../pdf-text";
 import type { CallOfCthulhuSheet } from "./types";
 
 const TEMPLATE_PATH = path.join(
@@ -79,7 +83,7 @@ const CUSTOM_SLOTS = numbered("skill_custom", 4);
 const CHARACTERISTICS = ["str", "con", "dex", "int", "siz", "pow", "app", "edu"] as const;
 
 /** Slot assignment: which printed box shows which stored skill, and under what label. */
-function placeSkills(skills: CallOfCthulhuSheet["skills"]): Array<{ slot: Slot | { value: string; name?: undefined }; label: string | null; value: number }> {
+function placeSkills(skills: CallOfCthulhuSheet["skills"], locale: Locale): Array<{ slot: Slot | { value: string; name?: undefined }; label: string | null; value: number }> {
   const placed: ReturnType<typeof placeSkills> = [];
   const used = new Set<string>();
 
@@ -101,86 +105,110 @@ function placeSkills(skills: CallOfCthulhuSheet["skills"]): Array<{ slot: Slot |
 
     const familySlot = family ? take(FAMILY_SLOTS[family] ?? []) : undefined;
     if (familySlot) {
-      placed.push({ slot: familySlot, label: option, value });
+      placed.push({ slot: familySlot, label: localizeSpecialization(option, locale), value });
       used.add(familySlot.value);
       continue;
     }
 
     const custom = take(CUSTOM_SLOTS);
     if (custom) {
-      placed.push({ slot: custom, label: skillName, value });
+      placed.push({ slot: custom, label: localizeSkillName(skillName, locale), value });
       used.add(custom.value);
     }
   }
   return placed;
 }
 
-function fillText(form: PDFForm, field: string, value: string | number, fontSize?: number) {
-  const textField = form.getTextField(field);
-  if (fontSize) textField.setFontSize(fontSize);
-  textField.setText(safeText(String(value)));
-}
+/** Writes into the form's fields with one font, which also decides what text survives. */
+function formWriter(form: PDFForm, font: PDFFont) {
+  const rectOf = (field: string) => form.getTextField(field).acroField.getWidgets()[0].getRectangle();
 
-/** A value box plus its half and fifth boxes (the sheet's own script isn't run when we fill it). */
-function fillRated(form: PDFForm, field: string, value: number) {
-  fillText(form, field, value);
-  fillText(form, `${field}_half`, Math.floor(value / 2));
-  fillText(form, `${field}_fifth`, Math.floor(value / 5));
+  const text = (field: string, value: string | number, fontSize?: number) => {
+    const textField = form.getTextField(field);
+    if (fontSize) textField.setFontSize(fontSize);
+    textField.setText(textFor(font, String(value)));
+  };
+
+  return {
+    text,
+    /** A value box plus its half and fifth boxes (the sheet's own script isn't run when we fill it). */
+    rated(field: string, value: number) {
+      text(field, value);
+      text(`${field}_half`, Math.floor(value / 2));
+      text(`${field}_fifth`, Math.floor(value / 5));
+    },
+    /** A one-line entry, shrunk until it fits its box. */
+    line(field: string, value: string, size: number, boxWidth = rectOf(field).width) {
+      text(field, value, fitLine(font, value, { size, minSize: 6, maxWidth: boxWidth - 6 }).size);
+    },
+    /** A multi-line note, shrunk until it fits its box (translations tend to run longer). */
+    note(field: string, value: string) {
+      const { width, height } = rectOf(field);
+      let size = 9;
+      while (size > 6 && wrapText(font, value, size, width - 6).length * size * 1.2 > height - 2) size -= 0.5;
+      text(field, value, size);
+    },
+  };
 }
 
 /**
  * Fills the standard Call of Cthulhu 7th Edition investigator sheet (an editable PDF form) with
- * this investigator and returns it, still editable so players can keep adjusting it.
+ * this investigator, in the given language, and returns it, still editable so players can keep
+ * adjusting it. The labels printed on the sheet itself stay English.
  */
-export async function buildCallOfCthulhuCharacterSheetPdf(sheet: CallOfCthulhuSheet, name: string): Promise<Uint8Array> {
+export async function buildCallOfCthulhuCharacterSheetPdf(
+  sheet: CallOfCthulhuSheet,
+  name: string,
+  locale: Locale,
+): Promise<Uint8Array> {
+  const t = translatorFor(locale);
+  // Numbers and field placement come from the stored (English) sheet; words from this copy.
+  const localized = localizeCallOfCthulhu(sheet, locale);
+  const unicode = needsUnicodeFont(name + JSON.stringify(localized));
+
   const templateBytes = await readFile(TEMPLATE_PATH);
   const pdfDoc = await PDFDocument.load(templateBytes);
   const form = pdfDoc.getForm();
-  const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const font = await embedSheetFont(pdfDoc, "helveticaRegular", unicode);
+  const write = formWriter(form, font);
 
   const { characteristics, derived } = sheet;
 
   // Fixed sizes keep the header boxes consistent (auto-size picks a different size per box); the
   // two free-text ones shrink to fit their printed widths (125pt and 94pt).
-  const fit = (text: string, boxWidth: number) => {
-    let size = 12;
-    while (size > 6 && font.widthOfTextAtSize(safeText(text), size) > boxWidth - 6) size -= 0.5;
-    return size;
-  };
-  const investigatorName = name || "Unnamed investigator";
-  fillText(form, "investigator_name", investigatorName, fit(investigatorName, 125));
-  fillText(form, "investigator_occupation", sheet.occupation.name, fit(sheet.occupation.name, 94));
-  fillText(form, "investigator_age", sheet.age, 12);
-  fillText(form, "investigator_gender", sheet.gender === "male" ? "Male" : "Female", 12);
+  write.line("investigator_name", name || t("pdf.unnamedInvestigator"), 12, 125);
+  write.line("investigator_occupation", localized.occupation.name, 12, 94);
+  write.text("investigator_age", sheet.age, 12);
+  write.text("investigator_gender", t(`sheet.cthulhu.${sheet.gender}`), 12);
 
-  for (const key of CHARACTERISTICS) fillRated(form, `characteristic_${key}`, characteristics[key]);
+  for (const key of CHARACTERISTICS) write.rated(`characteristic_${key}`, characteristics[key]);
 
-  fillText(form, "attribute_hit_point_max", derived.hp);
-  fillText(form, "attribute_hit_point_current", derived.hp);
-  fillText(form, "attribute_magic_points_max", derived.mp);
-  fillText(form, "attribute_magic_points_current", derived.mp);
-  fillText(form, "attribute_luck_starting", sheet.luck);
-  fillText(form, "attribute_luck_current", sheet.luck);
-  fillText(form, "attribute_sanity_starting", derived.san);
-  fillText(form, "attribute_sanity_current", derived.san);
-  fillText(form, "attribute_sanity_insane", Math.floor(derived.san / 5));
-  fillText(form, "attribute_sanity_max", 99 - (sheet.skills["Cthulhu Mythos"] ?? 0));
-  fillText(form, "attribute_move", derived.move);
-  fillText(form, "attribute_build", derived.build);
-  fillText(form, "attribute_damage_bonus", derived.damageBonus);
+  write.text("attribute_hit_point_max", derived.hp);
+  write.text("attribute_hit_point_current", derived.hp);
+  write.text("attribute_magic_points_max", derived.mp);
+  write.text("attribute_magic_points_current", derived.mp);
+  write.text("attribute_luck_starting", sheet.luck);
+  write.text("attribute_luck_current", sheet.luck);
+  write.text("attribute_sanity_starting", derived.san);
+  write.text("attribute_sanity_current", derived.san);
+  write.text("attribute_sanity_insane", Math.floor(derived.san / 5));
+  write.text("attribute_sanity_max", 99 - (sheet.skills["Cthulhu Mythos"] ?? 0));
+  write.text("attribute_move", derived.move);
+  write.text("attribute_build", derived.build);
+  write.text("attribute_damage_bonus", localized.derived.damageBonus);
 
   // Every printed skill shows a number: the investigator's value, or the base chance if untouched.
   const fallback: Record<string, number> = { Dodge: Math.floor(characteristics.dex / 2), "Language (Own)": characteristics.edu };
   for (const [skillName, field] of Object.entries(FIXED_SKILL_FIELDS)) {
     const value = sheet.skills[skillName] ?? fallback[skillName] ?? baseChanceFor(skillName);
-    fillRated(form, field, value);
+    write.rated(field, value);
   }
-  for (const { slot, label, value } of placeSkills(sheet.skills)) {
-    fillRated(form, slot.value, value);
-    if (slot.name && label) fillText(form, slot.name, label, 10);
+  for (const { slot, label, value } of placeSkills(sheet.skills, locale)) {
+    write.rated(slot.value, value);
+    if (slot.name && label) write.line(slot.name, label, 10);
   }
 
-  const { backstory } = sheet;
+  const { backstory } = localized;
   const keyed = (key: CallOfCthulhuSheet["backstory"]["keyConnection"], text: string) =>
     backstory.keyConnection === key ? `* ${text}` : text;
   const notes: Array<[string, string]> = [
@@ -191,16 +219,12 @@ export async function buildCallOfCthulhuCharacterSheetPdf(sheet: CallOfCthulhuSh
     ["background_possessions", keyed("treasuredPossession", backstory.treasuredPossession)],
     ["background_traits", keyed("trait", backstory.trait)],
   ];
-  for (const [field, text] of notes) {
-    const textField = form.getTextField(field);
-    textField.setFontSize(9);
-    textField.setText(safeText(text));
-  }
+  for (const [field, text] of notes) write.note(field, text);
 
   const finances = financesForCreditRating(sheet.occupation.creditRating);
-  fillText(form, "resources_spending_level", finances.spendingLevel);
-  fillText(form, "resources_cash", finances.cash);
-  fillText(form, "resources_assets", finances.assets);
+  write.text("resources_spending_level", finances.spendingLevel);
+  write.text("resources_cash", finances.cash);
+  write.text("resources_assets", localizeNone(finances.assets, locale));
 
   form.updateFieldAppearances(font);
   return pdfDoc.save();

@@ -64,6 +64,12 @@
   font-size: 14px;
 }
 
+/* The subtitle badge: long (translated) ones wrap instead of pushing the row off the screen. */
+.titles + span {
+  min-width: 0;
+  white-space: normal;
+}
+
 .body {
   display: grid;
   gap: 16px;

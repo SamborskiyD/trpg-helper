@@ -115,6 +115,7 @@ export type JoinedRoom = {
   roomId: string;
   roomName: string;
   system: SystemId;
+  /** Empty for an unnamed character. */
   characterName: string;
   joinedAt: string;
 };
@@ -149,7 +150,7 @@ export async function listJoinedRooms(): Promise<JoinedRoom[]> {
         roomId: row.room_id,
         roomName: room.name,
         system: room.system_type,
-        characterName: one(row.character_sheets)?.name || "Unnamed",
+        characterName: one(row.character_sheets)?.name ?? "",
         joinedAt: row.joined_at,
       },
     ];

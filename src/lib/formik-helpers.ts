@@ -1,7 +1,8 @@
 import type { FormikErrors, FormikHelpers } from "formik";
+import type { MessageKey } from "@/i18n/messages";
 import type { ActionResult } from "./validation";
 
-export type FormStatus = { ok: boolean; message: string } | undefined;
+export type FormStatus = { ok: boolean; message: MessageKey } | undefined;
 
 /** Copies a server action's result into Formik state (field errors + banner message). */
 export function applyActionResult<V>(result: ActionResult, helpers: FormikHelpers<V>): void {

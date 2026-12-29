@@ -1,8 +1,12 @@
 import { parseMausritterSheet } from "../../systems/mausritter/schema";
+import { localizeMausritter } from "../../systems/mausritter/localize";
 import { parseKoboldsSheet } from "../../systems/kobolds-ate-my-baby/schema";
+import { localizeKobolds } from "../../systems/kobolds-ate-my-baby/localize";
 import { parseCallOfCthulhuSheet } from "../../systems/call-of-cthulhu/schema";
+import { localizeCallOfCthulhu } from "../../systems/call-of-cthulhu/localize";
 import type { SystemId } from "../../systems/meta";
 import type { ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Alert } from "@/components/ui";
 import { CallOfCthulhuSheet } from "../CallOfCthulhuSheet";
 import { KoboldsSheet } from "../KoboldsSheet";
@@ -26,30 +30,39 @@ function SheetView({
   nameSlot?: ReactNode;
   portraitAction?: ReactNode;
 }) {
+  const locale = useLocale();
+  const t = useTranslations("sheet");
+  const damaged = <Alert tone="error">{t("damaged")}</Alert>;
+
   switch (system) {
     case "mausritter": {
-      if (sheet === null) return <MausritterSheet name={name} nameSlot={nameSlot} sheet={null} />;
-      const parsed = parseMausritterSheet(sheet);
-      if (!parsed) {
-        return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
+      if (sheet === null) {
+        return <MausritterSheet inventory={null} name={name} nameSlot={nameSlot} sheet={null} />;
       }
-      return <MausritterSheet name={name} nameSlot={nameSlot} portraitAction={portraitAction} sheet={parsed} />;
+      const parsed = parseMausritterSheet(sheet);
+      if (!parsed) return damaged;
+      const localized = localizeMausritter(parsed, locale);
+      return (
+        <MausritterSheet
+          inventory={localized.inventory}
+          name={name}
+          nameSlot={nameSlot}
+          portraitAction={portraitAction}
+          sheet={localized.sheet}
+        />
+      );
     }
     case "kobolds-ate-my-baby": {
       if (sheet === null) return <KoboldsSheet name={name} nameSlot={nameSlot} sheet={null} />;
       const parsed = parseKoboldsSheet(sheet);
-      if (!parsed) {
-        return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
-      }
-      return <KoboldsSheet name={name} nameSlot={nameSlot} sheet={parsed} />;
+      if (!parsed) return damaged;
+      return <KoboldsSheet name={name} nameSlot={nameSlot} sheet={localizeKobolds(parsed, locale)} />;
     }
     case "call-of-cthulhu": {
       if (sheet === null) return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={null} />;
       const parsed = parseCallOfCthulhuSheet(sheet);
-      if (!parsed) {
-        return <Alert tone="error">This character sheet is damaged and can&apos;t be displayed.</Alert>;
-      }
-      return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={parsed} />;
+      if (!parsed) return damaged;
+      return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={localizeCallOfCthulhu(parsed, locale)} />;
     }
   }
 }

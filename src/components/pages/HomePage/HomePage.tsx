@@ -1,17 +1,21 @@
 import { Suspense } from "react";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/widgets";
 import { ButtonLink, EmptyState, Loading, PageHeader } from "@/components/ui";
 import { CharacterCard, SystemSelect } from "@/features/characters/components";
 import { listCharacters } from "@/features/characters/queries";
-import { parseSystemId, SYSTEMS } from "@/features/characters/systems/meta";
+import { parseSystemId } from "@/features/characters/systems/meta";
 import styles from "./HomePage.module.css";
 
 type SearchParams = Promise<{ system?: string | string[] }>;
 
 export function HomePage({ searchParams }: { searchParams: SearchParams }) {
+  const t = useTranslations("characters");
+
   return (
     <AppShell>
-      <Suspense fallback={<Loading>Loading your characters…</Loading>}>
+      <Suspense fallback={<Loading>{t("loading")}</Loading>}>
         <HomeContent searchParams={searchParams} />
       </Suspense>
     </AppShell>
@@ -20,31 +24,33 @@ export function HomePage({ searchParams }: { searchParams: SearchParams }) {
 
 async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   const system = parseSystemId((await searchParams).system);
-  const meta = SYSTEMS[system];
   const characters = await listCharacters(system);
+  const t = await getTranslations("characters");
+  const systems = await getTranslations("systems");
+  const name = systems(`${system}.name`);
   const addHref = `/characters/new?system=${system}`;
 
   return (
     <div data-system={system}>
-      <PageHeader title="Your characters" />
+      <PageHeader title={t("title")} />
       <SystemSelect value={system} />
 
       <div className={styles.toolbar}>
         <div>
-          <h2 className={styles.listTitle}>{meta.name}</h2>
+          <h2 className={styles.listTitle}>{name}</h2>
           <p className={styles.tagline}>
-            {meta.tagline}. {characters.length} saved {characters.length === 1 ? "character" : "characters"}.
+            {t("summary", { tagline: systems(`${system}.tagline`), count: characters.length })}
           </p>
         </div>
-        {characters.length > 0 ? <ButtonLink href={addHref}>New character</ButtonLink> : null}
+        {characters.length > 0 ? <ButtonLink href={addHref}>{t("new")}</ButtonLink> : null}
       </div>
 
       {characters.length === 0 ? (
         <EmptyState
-          action={<ButtonLink href={addHref}>Roll your first character</ButtonLink>}
-          title={`No ${meta.name} characters yet`}
+          action={<ButtonLink href={addHref}>{t("rollFirst")}</ButtonLink>}
+          title={t("emptyTitle", { system: name })}
         >
-          Roll one up in a few seconds. It will be saved here, ready to export or bring to a room.
+          {t("emptyText")}
         </EmptyState>
       ) : (
         <ul className={styles.grid}>

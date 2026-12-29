@@ -2,13 +2,19 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Alert, Button } from "@/components/ui";
+import type { MessageKey } from "@/i18n/messages";
+import { useMessageText } from "@/i18n/use-message-text";
 import { deleteCharacter } from "../../actions";
 import styles from "./DeleteCharacterButton.module.css";
 
 export function DeleteCharacterButton({ id }: { id: string }) {
+  const t = useTranslations("characters");
+  const common = useTranslations("common");
+  const messageText = useMessageText();
   const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [pending, startTransition] = useTransition();
 
   function remove() {
@@ -16,10 +22,10 @@ export function DeleteCharacterButton({ id }: { id: string }) {
     startTransition(async () => {
       try {
         const result = await deleteCharacter(id); // redirects on success
-        if (result && !result.ok) setError(result.message ?? "Couldn't delete this character.");
+        if (result && !result.ok) setError(result.message ?? "errors.deleteCharacterFailed");
       } catch (caught) {
         unstable_rethrow(caught); // let Next's redirect()/notFound() pass through
-        setError("Couldn't delete this character. Please try again.");
+        setError("errors.deleteCharacterFailed");
       }
     });
   }
@@ -27,7 +33,7 @@ export function DeleteCharacterButton({ id }: { id: string }) {
   if (!confirming) {
     return (
       <Button onClick={() => setConfirming(true)} variant="danger">
-        Delete
+        {t("delete")}
       </Button>
     );
   }
@@ -35,12 +41,12 @@ export function DeleteCharacterButton({ id }: { id: string }) {
   return (
     <span className={styles.confirm}>
       <Button loading={pending} onClick={remove} variant="danger">
-        Yes, delete
+        {t("deleteConfirm")}
       </Button>
       <Button disabled={pending} onClick={() => setConfirming(false)} variant="ghost">
-        Cancel
+        {common("cancel")}
       </Button>
-      {error ? <Alert tone="error">{error}</Alert> : null}
+      {error ? <Alert tone="error">{messageText(error)}</Alert> : null}
     </span>
   );
 }

@@ -42,7 +42,20 @@
     <main>
       <p>TRPG Helper</p>
       <h1>The trail vanished from the map.</h1>
-      <p>You’re offline. Check your connection and try reloading the page.</p>
+      <p data-text>You’re offline. Check your connection and try reloading the page.</p>
     </main>
+    <script>
+      // This page is served from the cache with no server, so it picks its language itself.
+      (function () {
+        var saved = document.cookie.match(/(?:^|; )locale=(en|uk)(?:;|$)/);
+        var browser = (navigator.language || "").toLowerCase().indexOf("uk") === 0 ? "uk" : "en";
+        if ((saved ? saved[1] : browser) !== "uk") return;
+        document.documentElement.lang = "uk";
+        document.title = "Немає з’єднання — TRPG Helper";
+        document.querySelector("h1").textContent = "Стежка зникла з мапи.";
+        document.querySelector("[data-text]").textContent =
+          "Ви офлайн. Перевірте з’єднання та спробуйте перезавантажити сторінку.";
+      })();
+    </script>
   </body>
 </html>

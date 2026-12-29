@@ -2,7 +2,9 @@
 
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { Alert, Button, CheckIcon, CopyIcon } from "@/components/ui";
+import { useMessageText } from "@/i18n/use-message-text";
 import type { ActionResult } from "@/lib/validation";
 import { deleteRoom, leaveRoom, removeMember } from "../../actions";
 import styles from "./RoomControls.module.css";
@@ -23,6 +25,7 @@ export function AutoRefresh() {
 
 /** The room code, big, with a button that copies it. */
 export function CopyCode({ code }: { code: string }) {
+  const t = useTranslations("rooms");
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -41,7 +44,7 @@ export function CopyCode({ code }: { code: string }) {
 
   return (
     <div className={styles.code}>
-      <span aria-label={`Room code ${code.split("").join(" ")}`} className={styles.tiles} role="img">
+      <span aria-label={t("codeAria", { code: code.split("").join(" ") })} className={styles.tiles} role="img">
         {code.split("").map((character, index) => (
           <span aria-hidden="true" className={styles.tile} key={index}>
             {character}
@@ -50,7 +53,7 @@ export function CopyCode({ code }: { code: string }) {
       </span>
       <Button onClick={copy} variant="secondary">
         {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
-        {copied ? "Copied" : "Copy code"}
+        {copied ? t("copied") : t("copyCode")}
       </Button>
     </div>
   );
@@ -69,6 +72,8 @@ function ConfirmActionButton({
   variant?: "danger" | "secondary" | "ghost";
 }) {
   const router = useRouter();
+  const common = useTranslations("common");
+  const messageText = useMessageText();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -79,14 +84,14 @@ function ConfirmActionButton({
       try {
         const result = await run();
         if (result && !result.ok) {
-          setError(result.message ?? "Something went wrong.");
+          setError(result.message ?? "errors.generic");
           return;
         }
         setConfirming(false);
         router.refresh();
       } catch (caught) {
         unstable_rethrow(caught); // let Next's redirect()/notFound() pass through
-        setError("Something went wrong. Please try again.");
+        setError("errors.generic");
       }
     });
   }
@@ -105,22 +110,28 @@ function ConfirmActionButton({
         {confirmLabel}
       </Button>
       <Button disabled={pending} onClick={() => setConfirming(false)} variant="ghost">
-        Cancel
+        {common("cancel")}
       </Button>
-      {error ? <Alert tone="error">{error}</Alert> : null}
+      {error ? <Alert tone="error">{messageText(error)}</Alert> : null}
     </span>
   );
 }
 
 export function DeleteRoomButton({ id }: { id: string }) {
-  return <ConfirmActionButton confirmLabel="Yes, delete room" label="Delete room" run={() => deleteRoom(id)} />;
+  const t = useTranslations("rooms");
+
+  return (
+    <ConfirmActionButton confirmLabel={t("deleteRoomConfirm")} label={t("deleteRoom")} run={() => deleteRoom(id)} />
+  );
 }
 
 export function RemovePlayerButton({ roomId, userId }: { roomId: string; userId: string }) {
+  const t = useTranslations("rooms");
+
   return (
     <ConfirmActionButton
-      confirmLabel="Yes, remove"
-      label="Remove player"
+      confirmLabel={t("removeConfirm")}
+      label={t("removePlayer")}
       run={() => removeMember(roomId, userId)}
       variant="ghost"
     />
@@ -128,5 +139,14 @@ export function RemovePlayerButton({ roomId, userId }: { roomId: string; userId:
 }
 
 export function LeaveRoomButton({ roomId }: { roomId: string }) {
-  return <ConfirmActionButton confirmLabel="Yes, leave" label="Leave" run={() => leaveRoom(roomId)} variant="ghost" />;
+  const t = useTranslations("rooms");
+
+  return (
+    <ConfirmActionButton
+      confirmLabel={t("leaveConfirm")}
+      label={t("leave")}
+      run={() => leaveRoom(roomId)}
+      variant="ghost"
+    />
+  );
 }

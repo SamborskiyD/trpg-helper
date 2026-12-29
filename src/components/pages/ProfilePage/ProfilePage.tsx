@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/widgets";
 import { Alert, Card, CardText, CardTitle, Loading } from "@/components/ui";
 import {
   AvatarUploader,
   DeleteAccount,
+  LanguageSwitcher,
   NameEditor,
   PasswordForm,
 } from "@/features/profile/components";
@@ -14,9 +17,11 @@ import styles from "./ProfilePage.module.css";
 type SearchParams = Promise<{ error?: string }>;
 
 export function ProfilePage({ searchParams }: { searchParams: SearchParams }) {
+  const t = useTranslations("profile");
+
   return (
     <AppShell>
-      <Suspense fallback={<Loading>Loading your profile…</Loading>}>
+      <Suspense fallback={<Loading>{t("loading")}</Loading>}>
         <ProfileContent searchParams={searchParams} />
       </Suspense>
     </AppShell>
@@ -28,12 +33,13 @@ async function ProfileContent({ searchParams }: { searchParams: SearchParams }) 
   if (!profile) redirect("/login?next=/profile");
 
   const { error } = await searchParams;
+  const t = await getTranslations("profile");
 
   return (
     <>
-      <h1 className={styles.srOnly}>Profile</h1>
+      <h1 className={styles.srOnly}>{t("title")}</h1>
 
-      <Card aria-label="Your profile" className={styles.identity}>
+      <Card aria-label={t("card")} className={styles.identity}>
         <AvatarUploader
           avatarUrl={profile.avatarUrl}
           name={profile.displayName}
@@ -44,16 +50,16 @@ async function ProfileContent({ searchParams }: { searchParams: SearchParams }) 
 
       <div className={styles.grid}>
         <Card aria-labelledby="password-title">
-          <CardTitle id="password-title">Update password</CardTitle>
+          <CardTitle id="password-title">{t("updatePassword")}</CardTitle>
           <PasswordForm />
         </Card>
 
+        <LanguageSwitcher />
+
         <Card aria-labelledby="danger-title" tone="danger">
-          <CardTitle id="danger-title">Delete account</CardTitle>
-          <CardText>Permanently remove your account and every character you have saved.</CardText>
-          {error === "delete" ? (
-            <Alert tone="error">We couldn&apos;t delete your account. Please try again.</Alert>
-          ) : null}
+          <CardTitle id="danger-title">{t("deleteTitle")}</CardTitle>
+          <CardText>{t("deleteText")}</CardText>
+          {error === "delete" ? <Alert tone="error">{t("deleteFailed")}</Alert> : null}
           <DeleteAccount />
         </Card>
       </div>

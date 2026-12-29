@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { msg, type MessageKey } from "@/i18n/messages";
 import { SYSTEM_IDS } from "./systems/meta";
 
 export const CHARACTER_NAME_MAX = 60;
@@ -7,9 +8,9 @@ export const characterNameSchema = yup.object({
   name: yup
     .string()
     .trim()
-    .min(1, "Give your character a name.")
-    .max(CHARACTER_NAME_MAX, `Name must be ${CHARACTER_NAME_MAX} characters or fewer.`)
-    .required("Give your character a name."),
+    .min(1, msg("errors.characterNameRequired"))
+    .max(CHARACTER_NAME_MAX, msg("errors.characterNameMax"))
+    .required(msg("errors.characterNameRequired")),
 });
 
 /** Envelope for saving; the `sheet` is validated by the chosen system's own schema. */
@@ -29,13 +30,13 @@ export const PORTRAIT_FILE_EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
 };
 
-/** Client-side check for a picked portrait image. Returns an error message or null. */
-export function validatePortraitFile(file: File): string | null {
+/** Client-side check for a picked portrait image. Returns an error message key or null. */
+export function validatePortraitFile(file: File): MessageKey | null {
   if (!(PORTRAIT_FILE_TYPES as readonly string[]).includes(file.type)) {
-    return "Use a JPG, PNG or WebP image.";
+    return "errors.imageType";
   }
   if (file.size > PORTRAIT_MAX_BYTES) {
-    return "Image must be 2 MB or smaller.";
+    return "errors.imageSize";
   }
   return null;
 }

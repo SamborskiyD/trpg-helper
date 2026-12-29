@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui";
 import { summarizeSheet } from "../../systems/summary";
 import type { CharacterRecord } from "../../queries";
 import styles from "./CharacterCard.module.css";
 
-const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
-
 export function CharacterCard({ character }: { character: CharacterRecord }) {
-  const summary = summarizeSheet(character.system, character.sheet);
+  const locale = useLocale();
+  const format = useFormatter();
+  const t = useTranslations("characters");
+  const stats = useTranslations("stats");
+  const summary = summarizeSheet(character.system, character.sheet, locale);
 
   return (
     <Link className={styles.card} data-system={character.system} href={`/characters/${character.id}`}>
@@ -18,7 +21,7 @@ export function CharacterCard({ character }: { character: CharacterRecord }) {
           ) : null}
         </span>
         <div className={styles.titles}>
-          <h3 className={styles.name}>{character.name || "Unnamed character"}</h3>
+          <h3 className={styles.name}>{character.name || t("unnamed")}</h3>
           {summary ? <p className={styles.subtitle}>{summary.subtitle}</p> : null}
         </div>
       </div>
@@ -26,17 +29,19 @@ export function CharacterCard({ character }: { character: CharacterRecord }) {
       {summary ? (
         <dl className={styles.stats} style={{ "--stat-count": summary.stats.length } as React.CSSProperties}>
           {summary.stats.map((stat) => (
-            <div key={stat.label}>
-              <dt>{stat.label}</dt>
+            <div key={stat.key}>
+              <dt>{stats(stat.key)}</dt>
               <dd>{stat.value}</dd>
             </div>
           ))}
         </dl>
       ) : (
-        <p className={styles.broken}>Sheet unavailable</p>
+        <p className={styles.broken}>{t("unavailable")}</p>
       )}
 
-      <p className={styles.date}>Created {dateFormat.format(new Date(character.createdAt))}</p>
+      <p className={styles.date}>
+        {t("created", { date: format.dateTime(new Date(character.createdAt), { dateStyle: "medium" }) })}
+      </p>
     </Link>
   );
 }

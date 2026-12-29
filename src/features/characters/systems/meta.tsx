@@ -3,30 +3,25 @@ export type SystemId = (typeof SYSTEM_IDS)[number];
 
 export type SystemMeta = {
   id: SystemId;
-  name: string;
-  tagline: string;
   /** Whether this system's character sheet has a portrait slot at all (web UI and PDF export). */
   hasPortrait: boolean;
 };
 
-/** Client-safe description of each supported TRPG system. Add new systems here. */
+/**
+ * Client-safe description of each supported TRPG system. Add new systems here; their names and
+ * taglines are under `systems.<id>` in the message files.
+ */
 export const SYSTEMS: Record<SystemId, SystemMeta> = {
   mausritter: {
     id: "mausritter",
-    name: "Mausritter",
-    tagline: "Tiny heroes, enormous world",
     hasPortrait: true,
   },
   "kobolds-ate-my-baby": {
     id: "kobolds-ate-my-baby",
-    name: "Kobolds Ate My Baby!",
-    tagline: "Short, terrible lives in The Caves™",
     hasPortrait: false,
   },
   "call-of-cthulhu": {
     id: "call-of-cthulhu",
-    name: "Call of Cthulhu",
-    tagline: "Investigate. Despair. Repeat.",
     hasPortrait: false,
   },
 };

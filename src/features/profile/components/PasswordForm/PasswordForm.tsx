@@ -1,8 +1,10 @@
 "use client";
 
 import { Formik } from "formik";
+import { useTranslations } from "next-intl";
 import { Alert, Button, Form, FormikInput } from "@/components/ui";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/schemas";
+import { useMessageText } from "@/i18n/use-message-text";
 import { applyActionResult, type FormStatus } from "@/lib/formik-helpers";
 import { updatePassword } from "../../actions";
 import { changePasswordSchema } from "../../schemas";
@@ -10,6 +12,10 @@ import { changePasswordSchema } from "../../schemas";
 const initialValues = { currentPassword: "", password: "", confirmPassword: "" };
 
 export function PasswordForm() {
+  const t = useTranslations("profile");
+  const auth = useTranslations("auth");
+  const messageText = useMessageText();
+
   return (
     <Formik
       initialValues={initialValues}
@@ -29,26 +35,26 @@ export function PasswordForm() {
           <Form>
             <FormikInput
               autoComplete="current-password"
-              label="Current password"
+              label={t("currentPassword")}
               name="currentPassword"
               type="password"
             />
             <FormikInput
               autoComplete="new-password"
-              hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
-              label="New password"
+              hint={auth("passwordHint", { min: PASSWORD_MIN_LENGTH })}
+              label={t("newPassword")}
               name="password"
               type="password"
             />
             <FormikInput
               autoComplete="new-password"
-              label="Confirm new password"
+              label={t("confirmNewPassword")}
               name="confirmPassword"
               type="password"
             />
-            {banner ? <Alert tone={banner.ok ? "success" : "error"}>{banner.message}</Alert> : null}
+            {banner ? <Alert tone={banner.ok ? "success" : "error"}>{messageText(banner.message)}</Alert> : null}
             <Button loading={isSubmitting} type="submit">
-              {isSubmitting ? "Saving…" : "Update password"}
+              {isSubmitting ? t("saving") : t("updatePassword")}
             </Button>
           </Form>
         );

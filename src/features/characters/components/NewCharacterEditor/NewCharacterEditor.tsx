@@ -4,11 +4,14 @@ import { Formik, type FormikHelpers } from "formik";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Alert, Button, Form, FormikInput, PageHeader } from "@/components/ui";
+import type { MessageKey } from "@/i18n/messages";
+import { useMessageText } from "@/i18n/use-message-text";
 import { applyActionResult, type FormStatus } from "@/lib/formik-helpers";
 import { generateCharacter, saveCharacter } from "../../actions";
 import { characterNameSchema } from "../../schemas";
-import { SYSTEMS, type SystemId } from "../../systems/meta";
+import type { SystemId } from "../../systems/meta";
 import type { GeneratedCharacter } from "../../systems/server";
 import { CharacterSheetView } from "../CharacterSheetView";
 
@@ -17,11 +20,14 @@ type Values = { name: string };
 /** Empty character page: Generate rolls a character, then the user can Save it or roll again. */
 export function NewCharacterEditor({ system }: { system: SystemId }) {
   const router = useRouter();
-  const meta = SYSTEMS[system];
+  const t = useTranslations("characters");
+  const tSheet = useTranslations("sheet");
+  const systems = useTranslations("systems");
+  const messageText = useMessageText();
   const [draft, setDraft] = useState<GeneratedCharacter | null>(null);
   const [generating, setGenerating] = useState(false);
   const [saved, setSaved] = useState(false); // blocks a second Save while navigating
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [session, setSession] = useState(0); // bumping this remounts the form (clears name/touched)
 
   // Next keeps a visited page alive (hidden) so its state survives navigation. This page is a
@@ -50,7 +56,7 @@ export function NewCharacterEditor({ system }: { system: SystemId }) {
       // Keep a name the user typed; otherwise show the freshly rolled one.
       if (!nameTouched) resetForm({ values: { name: result.character.name } });
     } catch {
-      setError("Couldn't roll the dice. Please try again.");
+      setError("errors.rollFailed");
     } finally {
       setGenerating(false);
     }
@@ -86,30 +92,30 @@ export function NewCharacterEditor({ system }: { system: SystemId }) {
                       onClick={() => generate(Boolean(touched.name), resetForm)}
                       variant="secondary"
                     >
-                      Generate again
+                      {t("generateAgain")}
                     </Button>
                     <Button disabled={generating} loading={busy} type="submit">
-                      Save
+                      {t("save")}
                     </Button>
                   </>
                 ) : (
                   <Button loading={generating} onClick={() => generate(false, resetForm)}>
-                    Generate
+                    {t("generate")}
                   </Button>
                 )
               }
-              eyebrow={<Link href={`/?system=${system}`}>← {meta.name}</Link>}
-              title="New character"
+              eyebrow={<Link href={`/?system=${system}`}>← {systems(`${system}.name`)}</Link>}
+              title={t("new")}
             />
 
-            {error ? <Alert tone="error">{error}</Alert> : null}
-            {banner && !banner.ok ? <Alert tone="error">{banner.message}</Alert> : null}
+            {error ? <Alert tone="error">{messageText(error)}</Alert> : null}
+            {banner && !banner.ok ? <Alert tone="error">{messageText(banner.message)}</Alert> : null}
             {!draft && !error ? (
-              <Alert tone="info">Press Generate to roll your character. You can roll again until you like the result.</Alert>
+              <Alert tone="info">{t("generateHint")}</Alert>
             ) : null}
 
             <CharacterSheetView
-              nameSlot={draft ? <FormikInput autoComplete="off" hideLabel label="Name" name="name" /> : undefined}
+              nameSlot={draft ? <FormikInput autoComplete="off" hideLabel label={tSheet("name")} name="name" /> : undefined}
               sheet={draft?.sheet ?? null}
               system={system}
             />

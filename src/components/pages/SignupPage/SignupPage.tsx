@@ -1,16 +1,15 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { AuthCard, SignupForm } from "@/features/auth/components";
 
 export function SignupPage() {
+  const t = useTranslations("auth.signUp");
+
   return (
     <AuthCard
-      footer={
-        <>
-          Already have an account? <Link href="/login">Sign in</Link>
-        </>
-      }
-      subtitle="Save your characters and pick up where you left off."
-      title="Create account"
+      footer={t.rich("footer", { link: (chunks) => <Link href="/login">{chunks}</Link> })}
+      subtitle={t("subtitle")}
+      title={t("title")}
     >
       <SignupForm />
     </AuthCard>

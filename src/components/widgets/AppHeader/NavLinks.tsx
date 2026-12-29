@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { stripLocale } from "@/i18n/config";
 import styles from "./AppHeader.module.css";
 
 const LINKS = [
-  { href: "/", label: "Characters", matches: (path: string) => path === "/" || path.startsWith("/characters") },
-  { href: "/rooms", label: "Play Room", matches: (path: string) => path.startsWith("/rooms") },
-];
+  { href: "/", label: "characters", matches: (path: string) => path === "/" || path.startsWith("/characters") },
+  { href: "/rooms", label: "playRoom", matches: (path: string) => path.startsWith("/rooms") },
+] as const;
 
 /** Main navigation; the current section is underlined and announced via aria-current. */
 export function NavLinks() {
-  const pathname = usePathname();
+  const t = useTranslations("nav");
+  // During server rendering the path still has the locale segment the proxy added.
+  const pathname = stripLocale(usePathname());
   return (
-    <nav aria-label="Main" className={styles.nav}>
+    <nav aria-label={t("main")} className={styles.nav}>
       {LINKS.map((link) => {
         const active = link.matches(pathname);
         return (
@@ -23,7 +27,7 @@ export function NavLinks() {
             href={link.href}
             key={link.href}
           >
-            {link.label}
+            {t(link.label)}
           </Link>
         );
       })}

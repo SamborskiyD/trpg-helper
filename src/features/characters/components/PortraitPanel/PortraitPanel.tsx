@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Alert, CopyIcon, IconButton, SparkleIcon, UploadIcon } from "@/components/ui";
+import type { MessageKey } from "@/i18n/messages";
+import { useMessageText } from "@/i18n/use-message-text";
 import { createClient } from "@/lib/supabase/client";
 import { generatePortrait, getCharacterAvatarPrompt, uploadCharacterPortrait } from "../../portrait-actions";
 import { AI_PORTRAIT_GENERATION_ENABLED, PORTRAIT_BUCKET } from "../../portraits";
 import { PORTRAIT_FILE_EXTENSIONS, validatePortraitFile } from "../../schemas";
 import styles from "./PortraitPanel.module.css";
 
-type Notice = { tone: "error" | "success"; text: string } | null;
+type Notice = { tone: "error" | "success"; message: MessageKey } | null;
 type Busy = "generate" | "upload" | "copy" | null;
 
 /**
@@ -34,6 +37,8 @@ export function PortraitPanel({
   limit: number;
 }) {
   const router = useRouter();
+  const t = useTranslations("portrait");
+  const messageText = useMessageText();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -67,9 +72,9 @@ export function PortraitPanel({
     try {
       const result = await generatePortrait(characterId);
       if (result.ok) router.refresh();
-      else setNotice({ tone: "error", text: result.message ?? "Couldn't paint a portrait." });
+      else setNotice({ tone: "error", message: result.message ?? "errors.portraitFailed" });
     } catch {
-      setNotice({ tone: "error", text: "Couldn't paint a portrait. Please try again." });
+      setNotice({ tone: "error", message: "errors.portraitFailed" });
     } finally {
       setBusy(null);
     }
@@ -82,7 +87,7 @@ export function PortraitPanel({
 
     const problem = validatePortraitFile(file);
     if (problem) {
-      setNotice({ tone: "error", text: problem });
+      setNotice({ tone: "error", message: problem });
       return;
     }
 
@@ -106,10 +111,10 @@ export function PortraitPanel({
         router.refresh();
       } else {
         await supabase.storage.from(PORTRAIT_BUCKET).remove([path]);
-        setNotice({ tone: "error", text: result.message ?? "Upload failed." });
+        setNotice({ tone: "error", message: result.message ?? "errors.uploadFailed" });
       }
     } catch {
-      setNotice({ tone: "error", text: "Upload failed. Please try again." });
+      setNotice({ tone: "error", message: "errors.uploadFailed" });
     } finally {
       setBusy(null);
     }
@@ -121,13 +126,13 @@ export function PortraitPanel({
     try {
       const result = await getCharacterAvatarPrompt(characterId);
       if (!result.ok) {
-        setNotice({ tone: "error", text: result.message });
+        setNotice({ tone: "error", message: result.message });
         return;
       }
       await navigator.clipboard.writeText(result.prompt);
-      setNotice({ tone: "success", text: "Prompt copied — paste it into any AI image tool." });
+      setNotice({ tone: "success", message: "status.promptCopied" });
     } catch {
-      setNotice({ tone: "error", text: "Couldn't copy the prompt. Please try again." });
+      setNotice({ tone: "error", message: "errors.copyPromptFailed" });
     } finally {
       setBusy(null);
     }
@@ -141,7 +146,7 @@ export function PortraitPanel({
         <IconButton
           aria-busy={busy === "generate" || undefined}
           disabled={!canGenerateAi || busyWithAnything}
-          label="Generate avatar"
+          label={t("generate")}
           onClick={generate}
         >
           <SparkleIcon size={18} />
@@ -150,7 +155,7 @@ export function PortraitPanel({
       <IconButton
         aria-busy={busy === "upload" || undefined}
         disabled={busyWithAnything}
-        label="Upload image"
+        label={t("upload")}
         onClick={() => inputRef.current?.click()}
       >
         {busy === "upload" ? <span className={styles.spinner} /> : <UploadIcon size={18} />}
@@ -158,7 +163,7 @@ export function PortraitPanel({
       <IconButton
         aria-busy={busy === "copy" || undefined}
         disabled={busyWithAnything}
-        label="Copy AI prompt"
+        label={t("copyPrompt")}
         onClick={copyPrompt}
       >
         {busy === "copy" ? <span className={styles.spinner} /> : <CopyIcon size={18} />}
@@ -172,7 +177,7 @@ export function PortraitPanel({
         {hasPortrait ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- user/AI image from Supabase Storage */}
-            <img alt={`Portrait of ${name || "the character"}`} className={styles.image} src={portraitUrl} />
+            <img alt={t("alt", { name: name || t("theCharacter") })} className={styles.image} src={portraitUrl} />
             <div className={styles.overlay}>{actions}</div>
           </>
         ) : (
@@ -187,14 +192,14 @@ export function PortraitPanel({
 
       <input
         accept="image/jpeg,image/png,image/webp"
-        aria-label="Upload a portrait image"
+        aria-label={t("uploadLabel")}
         className={styles.file}
         onChange={handleFile}
         ref={inputRef}
         tabIndex={-1}
         type="file"
       />
-      {notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}
+      {notice ? <Alert tone={notice.tone}>{messageText(notice.message)}</Alert> : null}
     </div>
   );
 }

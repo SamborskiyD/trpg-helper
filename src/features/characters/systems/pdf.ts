@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Locale } from "@/i18n/config";
 import { parseMausritterSheet } from "./mausritter/schema";
 import { buildMausritterCharacterSheetPdf } from "./mausritter/pdf";
 import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
@@ -14,28 +15,29 @@ import { fetchPortraitPng } from "./portrait-image";
  * or the sheet is invalid. Each system supplies its own layout; to add a system, write its PDF
  * builder (see mausritter/pdf.ts) and add a case here. `portraitUrl` (the character's public
  * portrait image, if any) is fetched and normalized once here so every system's builder can just
- * take ready-to-embed PNG bytes.
+ * take ready-to-embed PNG bytes. Filled-in values are translated to `locale`.
  */
 export async function buildCharacterPdf(
   system: SystemId,
   name: string,
   sheet: unknown,
   portraitUrl: string | null,
+  locale: Locale,
 ): Promise<Uint8Array | null> {
   const portrait = portraitUrl ? await fetchPortraitPng(portraitUrl) : null;
 
   switch (system) {
     case "mausritter": {
       const parsed = parseMausritterSheet(sheet);
-      return parsed ? buildMausritterCharacterSheetPdf(parsed, name, portrait) : null;
+      return parsed ? buildMausritterCharacterSheetPdf(parsed, name, locale, portrait) : null;
     }
     case "kobolds-ate-my-baby": {
       const parsed = parseKoboldsSheet(sheet);
-      return parsed ? buildKoboldsCharacterSheetPdf(parsed, name) : null;
+      return parsed ? buildKoboldsCharacterSheetPdf(parsed, name, locale) : null;
     }
     case "call-of-cthulhu": {
       const parsed = parseCallOfCthulhuSheet(sheet);
-      return parsed ? buildCallOfCthulhuCharacterSheetPdf(parsed, name) : null;
+      return parsed ? buildCallOfCthulhuCharacterSheetPdf(parsed, name, locale) : null;
     }
   }
 }

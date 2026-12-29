@@ -1,4 +1,4 @@
-const CACHE_NAME = "trpg-helper-offline-v1";
+const CACHE_NAME = "trpg-helper-offline-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

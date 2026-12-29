@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AppShell } from "@/components/widgets";
 import { ButtonLink, Loading, PageHeader } from "@/components/ui";
 import {
@@ -34,29 +35,33 @@ async function CharacterContent({ params }: { params: Params }) {
 
   const meta = SYSTEMS[character.system];
   const portraitsUsed = await getPortraitUsage(character.id);
+  const locale = await getLocale();
+  const t = await getTranslations("characters");
+  const systems = await getTranslations("systems");
+  const name = character.name || t("unnamed");
 
   return (
     <>
       <PageHeader
         actions={
           <>
-            <ButtonLink href={`/characters/${character.id}/export`} variant="secondary">
-              Export PDF
+            <ButtonLink href={`/characters/${character.id}/export?lang=${locale}`} variant="secondary">
+              {t("exportPdf")}
             </ButtonLink>
             <DeleteCharacterButton id={character.id} />
           </>
         }
-        eyebrow={<Link href={`/?system=${character.system}`}>← {meta.name}</Link>}
-        title="Character sheet"
+        eyebrow={<Link href={`/?system=${character.system}`}>← {systems(`${character.system}.name`)}</Link>}
+        title={t("sheetTitle")}
       />
       <CharacterSheetView
-        name={character.name || "Unnamed character"}
+        name={name}
         portraitAction={
           meta.hasPortrait ? (
             <PortraitPanel
               characterId={character.id}
               limit={PORTRAITS_PER_CHARACTER}
-              name={character.name || "Unnamed character"}
+              name={name}
               portraitUrl={character.portraitUrl}
               used={portraitsUsed}
             />

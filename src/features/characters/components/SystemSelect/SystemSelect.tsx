@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { SYSTEM_IDS, SYSTEMS, type SystemId } from "../../systems/meta";
+import { useTranslations } from "next-intl";
+import { SYSTEM_IDS, type SystemId } from "../../systems/meta";
 import styles from "./SystemSelect.module.css";
 
 /** Game-system tabs. Each tab is a link, so the chosen system lives in the URL and can be shared. */
 export function SystemSelect({ value, basePath = "/" }: { value: SystemId; basePath?: string }) {
+  const t = useTranslations("systems");
+
   return (
-    <nav aria-label="Game system" className={styles.tabs}>
+    <nav aria-label={t("label")} className={styles.tabs}>
       {SYSTEM_IDS.map((id) => (
         <Link
           aria-current={id === value ? "page" : undefined}
@@ -15,7 +18,7 @@ export function SystemSelect({ value, basePath = "/" }: { value: SystemId; baseP
           key={id}
         >
           <span aria-hidden="true" className={styles.dot} />
-          {SYSTEMS[id].name}
+          {t(`${id}.name`)}
         </Link>
       ))}
     </nav>

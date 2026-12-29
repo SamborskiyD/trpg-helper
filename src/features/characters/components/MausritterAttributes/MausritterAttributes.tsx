@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import styles from "./MausritterAttributes.module.css";
 
 type Props = {
@@ -20,19 +21,22 @@ function Row({ label, max }: { label: string; max: number | null }) {
 
 /** STR / DEX / WIL and HP blocks with Max and Current columns, like the printed sheet. */
 export function MausritterAttributes({ attributes, hp }: Props) {
+  const t = useTranslations("sheet.mausritter");
+  const stats = useTranslations("stats");
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.columns} aria-hidden="true">
-        <span>Max</span>
-        <span>Current</span>
+        <span>{t("max")}</span>
+        <span>{t("current")}</span>
       </div>
       <div className={styles.block}>
-        <Row label="STR" max={attributes?.str ?? null} />
-        <Row label="DEX" max={attributes?.dex ?? null} />
-        <Row label="WIL" max={attributes?.wil ?? null} />
+        <Row label={stats("str")} max={attributes?.str ?? null} />
+        <Row label={stats("dex")} max={attributes?.dex ?? null} />
+        <Row label={stats("wil")} max={attributes?.wil ?? null} />
       </div>
       <div className={styles.block}>
-        <Row label="HP" max={hp} />
+        <Row label={stats("hp")} max={hp} />
       </div>
     </div>
   );

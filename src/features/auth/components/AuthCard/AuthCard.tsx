@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { BrandMark, Card } from "@/components/ui";
 import { APP_NAME } from "@/lib/app";
 import styles from "./AuthCard.module.css";
@@ -14,9 +15,11 @@ export function AuthCard({
   children: React.ReactNode;
   footer: React.ReactNode;
 }) {
+  const t = useTranslations("nav");
+
   return (
     <main className={styles.page}>
-      <Link aria-label="Back to home" className={styles.brand} href="/">
+      <Link aria-label={t("backHome")} className={styles.brand} href="/">
         <BrandMark />
         {APP_NAME}
       </Link>

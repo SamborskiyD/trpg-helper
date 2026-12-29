@@ -2,14 +2,17 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Alert, Avatar, UploadIcon } from "@/components/ui";
+import type { MessageKey } from "@/i18n/messages";
+import { useMessageText } from "@/i18n/use-message-text";
 import { createClient } from "@/lib/supabase/client";
 import { saveAvatar } from "../../actions";
 import { AVATAR_BUCKET } from "../../avatar-path";
 import { AVATAR_EXTENSIONS, validateAvatarFile } from "../../schemas";
 import styles from "./AvatarUploader.module.css";
 
-type Notice = { tone: "error" | "success"; text: string } | null;
+type Notice = { tone: "error" | "success"; message: MessageKey } | null;
 
 /** Avatar that doubles as the upload button: an upload icon appears on hover/focus. */
 export function AvatarUploader({
@@ -22,6 +25,8 @@ export function AvatarUploader({
   avatarUrl: string | null;
 }) {
   const router = useRouter();
+  const t = useTranslations("profile");
+  const messageText = useMessageText();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
@@ -33,7 +38,7 @@ export function AvatarUploader({
 
     const problem = validateAvatarFile(file);
     if (problem) {
-      setNotice({ tone: "error", text: problem });
+      setNotice({ tone: "error", message: problem });
       return;
     }
 
@@ -51,10 +56,10 @@ export function AvatarUploader({
       if (result.ok) {
         router.refresh();
       } else {
-        setNotice({ tone: "error", text: result.message ?? "Upload failed." });
+        setNotice({ tone: "error", message: result.message ?? "errors.uploadFailed" });
       }
     } catch {
-      setNotice({ tone: "error", text: "Upload failed. Please try again." });
+      setNotice({ tone: "error", message: "errors.uploadFailed" });
     } finally {
       setBusy(false);
     }
@@ -64,7 +69,7 @@ export function AvatarUploader({
     <div className={styles.wrapper}>
       <button
         aria-busy={busy || undefined}
-        aria-label="Upload a new profile photo"
+        aria-label={t("uploadPhoto")}
         className={styles.trigger}
         disabled={busy}
         onClick={() => inputRef.current?.click()}
@@ -83,7 +88,7 @@ export function AvatarUploader({
         tabIndex={-1}
         type="file"
       />
-      {notice ? <Alert tone={notice.tone}>{notice.text}</Alert> : null}
+      {notice ? <Alert tone={notice.tone}>{messageText(notice.message)}</Alert> : null}
     </div>
   );
 }

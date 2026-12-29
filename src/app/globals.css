@@ -55,6 +55,15 @@
   --font-main: var(--font-instrument-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/*
+ * Instrument Sans has no Cyrillic, and its generated fallback (a local Arial) would claim those
+ * letters before any font listed after it. So Ukrainian pages use one font that has both alphabets.
+ */
+:root:lang(uk) {
+  --font-display: var(--font-cyrillic), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-main: var(--font-cyrillic), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
 [data-system="mausritter"] {
   --system: #6f8a2f;
   --system-deep: #4a5f1c;
