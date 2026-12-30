@@ -15,6 +15,7 @@ export function buildAvatarPrompt(system: SystemId, sheet: unknown): string | nu
     }
     case "kobolds-ate-my-baby":
     case "call-of-cthulhu":
+    case "witcher":
       // No portrait slot on this system's sheet (see SYSTEMS[...].hasPortrait) — nothing to paint.
       return null;
   }

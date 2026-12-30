@@ -1,0 +1,255 @@
+.sheet {
+  display: grid;
+  gap: 28px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+
+.stack {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.stack p {
+  margin: 0;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 4.5vw, 40px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.accent {
+  color: var(--brass-deep);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.facts dt,
+.grid dt,
+.list dt,
+.derivedGrid dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.box,
+.derivedGrid > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--sheet-sunk);
+  text-align: center;
+}
+
+.big {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.derivedGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.derivedGrid dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.defining {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.skillBlocks {
+  columns: 3 220px;
+  column-gap: 24px;
+}
+
+.skillBlocks section {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+
+.skillBlocks h3,
+.decade h3 {
+  margin: 0 0 6px;
+  color: var(--brass-deep);
+  font-size: 15px;
+}
+
+.skillBlocks dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.skillBlocks dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--sheet-sunk);
+}
+
+.skillBlocks dt {
+  font-size: 14px;
+}
+
+.skillBlocks dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.untrained {
+  color: var(--muted);
+}
+
+.star {
+  color: var(--brass-deep);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+}
+
+.grid dd,
+.list dd {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.entry {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.entry h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--sheet-sunk);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.bullets {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.decade {
+  padding-top: 10px;
+  border-top: 2px solid var(--sheet-sunk);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .derivedGrid {
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .statGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

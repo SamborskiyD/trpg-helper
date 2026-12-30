@@ -79,6 +79,11 @@
   --system-deep: #53397a;
 }
 
+[data-system="witcher"] {
+  --system: #8c2f39;
+  --system-deep: #5f1d26;
+}
+
 @theme inline {
   --color-background: var(--page);
   --color-foreground: var(--ink);

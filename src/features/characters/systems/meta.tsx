@@ -1,4 +1,4 @@
-export const SYSTEM_IDS = ["mausritter", "kobolds-ate-my-baby", "call-of-cthulhu"] as const;
+export const SYSTEM_IDS = ["mausritter", "kobolds-ate-my-baby", "call-of-cthulhu", "witcher"] as const;
 export type SystemId = (typeof SYSTEM_IDS)[number];
 
 export type SystemMeta = {
@@ -22,6 +22,10 @@ export const SYSTEMS: Record<SystemId, SystemMeta> = {
   },
   "call-of-cthulhu": {
     id: "call-of-cthulhu",
+    hasPortrait: false,
+  },
+  witcher: {
+    id: "witcher",
     hasPortrait: false,
   },
 };

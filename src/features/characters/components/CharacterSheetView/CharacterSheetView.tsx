@@ -4,6 +4,8 @@ import { parseKoboldsSheet } from "../../systems/kobolds-ate-my-baby/schema";
 import { localizeKobolds } from "../../systems/kobolds-ate-my-baby/localize";
 import { parseCallOfCthulhuSheet } from "../../systems/call-of-cthulhu/schema";
 import { localizeCallOfCthulhu } from "../../systems/call-of-cthulhu/localize";
+import { parseWitcherSheet } from "../../systems/witcher/schema";
+import { localizeWitcher } from "../../systems/witcher/localize";
 import type { SystemId } from "../../systems/meta";
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -11,6 +13,7 @@ import { Alert } from "@/components/ui";
 import { CallOfCthulhuSheet } from "../CallOfCthulhuSheet";
 import { KoboldsSheet } from "../KoboldsSheet";
 import { MausritterSheet } from "../MausritterSheet";
+import { WitcherSheet } from "../WitcherSheet";
 import styles from "./CharacterSheetView.module.css";
 
 /**
@@ -63,6 +66,14 @@ function SheetView({
       const parsed = parseCallOfCthulhuSheet(sheet);
       if (!parsed) return damaged;
       return <CallOfCthulhuSheet name={name} nameSlot={nameSlot} sheet={localizeCallOfCthulhu(parsed, locale)} />;
+    }
+    case "witcher": {
+      if (sheet === null) return <WitcherSheet data={null} name={name} nameSlot={nameSlot} />;
+      const parsed = parseWitcherSheet(sheet);
+      if (!parsed) return damaged;
+      return (
+        <WitcherSheet data={{ sheet: parsed, view: localizeWitcher(parsed, locale) }} name={name} nameSlot={nameSlot} />
+      );
     }
   }
 }

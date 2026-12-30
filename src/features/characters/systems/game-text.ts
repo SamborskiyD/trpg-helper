@@ -1,14 +1,15 @@
 import uk from "../../../../messages/game/uk.json";
+import ukWitcher from "../../../../messages/game/uk-witcher.json";
 import type { Locale } from "@/i18n/config";
 
-export type Glossary = typeof uk;
+export type Glossary = typeof uk & { witcher: typeof ukWitcher };
 
 /**
  * Rulebook text per language, keyed by the English original. Sheets are always stored in
  * English (the game logic matches on it) and translated only for display, so switching language
  * also translates characters saved earlier.
  */
-const GLOSSARIES: Partial<Record<Locale, Glossary>> = { uk };
+const GLOSSARIES: Partial<Record<Locale, Glossary>> = { uk: { ...uk, witcher: ukWitcher } };
 
 export function glossaryFor(locale: Locale): Glossary | undefined {
   return GLOSSARIES[locale];

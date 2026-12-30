@@ -5,9 +5,11 @@ import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
 import { localizeKobolds } from "./kobolds-ate-my-baby/localize";
 import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
 import { localizeCallOfCthulhu } from "./call-of-cthulhu/localize";
+import { parseWitcherSheet } from "./witcher/schema";
+import { localizeWitcher } from "./witcher/localize";
 import type { SystemId } from "./meta";
 
-export type StatKey = "str" | "dex" | "wil" | "hp" | "role" | "flavor" | "san" | "luck";
+export type StatKey = "str" | "dex" | "wil" | "hp" | "role" | "flavor" | "san" | "luck" | "sta" | "crowns";
 
 export type CharacterSummary = {
   subtitle: string;
@@ -56,6 +58,20 @@ export function summarizeSheet(system: SystemId, sheet: unknown, locale: Locale)
           { key: "san", value: s.derived.san },
           { key: "hp", value: s.derived.hp },
           { key: "luck", value: s.luck },
+        ],
+      };
+    }
+    case "witcher": {
+      const parsed = parseWitcherSheet(sheet);
+      if (!parsed) return null;
+      const view = localizeWitcher(parsed, locale);
+      return {
+        // A witcher by race can only be a witcher by profession: say it once.
+        subtitle: parsed.race === "Witcher" ? view.profession : `${view.race} · ${view.profession}`,
+        stats: [
+          { key: "hp", value: parsed.derived.hp },
+          { key: "sta", value: parsed.derived.sta },
+          { key: "crowns", value: parsed.crowns },
         ],
       };
     }

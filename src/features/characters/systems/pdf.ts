@@ -7,6 +7,8 @@ import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
 import { buildCallOfCthulhuCharacterSheetPdf } from "./call-of-cthulhu/pdf";
 import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
 import { buildKoboldsCharacterSheetPdf } from "./kobolds-ate-my-baby/pdf";
+import { parseWitcherSheet } from "./witcher/schema";
+import { buildWitcherCharacterSheetPdf } from "./witcher/pdf";
 import type { SystemId } from "./meta";
 import { fetchPortraitPng } from "./portrait-image";
 
@@ -38,6 +40,10 @@ export async function buildCharacterPdf(
     case "call-of-cthulhu": {
       const parsed = parseCallOfCthulhuSheet(sheet);
       return parsed ? buildCallOfCthulhuCharacterSheetPdf(parsed, name, locale) : null;
+    }
+    case "witcher": {
+      const parsed = parseWitcherSheet(sheet);
+      return parsed ? buildWitcherCharacterSheetPdf(parsed, name, locale) : null;
     }
   }
 }

@@ -6,6 +6,8 @@ import { generateKobold } from "./kobolds-ate-my-baby/generate";
 import { parseKoboldsSheet } from "./kobolds-ate-my-baby/schema";
 import { generateCallOfCthulhu } from "./call-of-cthulhu/generate";
 import { parseCallOfCthulhuSheet } from "./call-of-cthulhu/schema";
+import { generateWitcher } from "./witcher/generate";
+import { parseWitcherSheet } from "./witcher/schema";
 import type { SystemId } from "./meta";
 
 export type GeneratedCharacter = { name: string; sheet: unknown };
@@ -19,6 +21,8 @@ export function generateForSystem(system: SystemId): GeneratedCharacter {
       return generateKobold();
     case "call-of-cthulhu":
       return generateCallOfCthulhu();
+    case "witcher":
+      return generateWitcher();
   }
 }
 
@@ -31,5 +35,7 @@ export function validateSheet(system: SystemId, sheet: unknown): unknown | null 
       return parseKoboldsSheet(sheet);
     case "call-of-cthulhu":
       return parseCallOfCthulhuSheet(sheet);
+    case "witcher":
+      return parseWitcherSheet(sheet);
   }
 }
